@@ -52,6 +52,7 @@ else:
 endif;
 $config_file = sprintf('ext/%1$s/%1$s.conf',$app['config.name']);
 require_once "ext/{$app['config.name']}/extension-lib.inc";
+require_once "ext/{$app['config.name']}/sidebar.inc";
 $domain = strtolower(get_product_name());
 $localeOSDirectory = '/usr/local/share/locale';
 $localeExtDirectory = "/usr/local/share/locale-{$app['config.name']}";
@@ -173,18 +174,11 @@ function log_get_status($cmd_entry) {
 	endif;
 }
 function log_display($loginfo) {
-	global $g,$config,$configuration,$savemsg,$image_path;
+	global $g,$config,$configuration;
 
 	if(!is_array($loginfo)):
 		return;
 	endif;
-//	Create table header
-	echo '<tr>';
-	foreach($loginfo['columns'] as $columnk => $columnv):
-		echo "<td {$columnv['param']} class='" . (($columnk == 0) ? "listhdrlr" : "listhdrr") . "'>".htmlspecialchars($columnv['title'])."</td>\n";
-	endforeach;
-	echo '</tr>';
-//	Get file content
 	$content = log_get_contents($loginfo['logfile']);
 	if(empty($content)):
 		return;
@@ -205,56 +199,55 @@ function log_display($loginfo) {
  *								platforms:		embedded, full, livecd, liveusb
  *								releases:		9.3, 10.2, 10.3032853, 10.3032898, 11.0, ...
  */
-//	Create table data
-//	handle each line => one extension
+	$h = function($text) {
+		return htmlspecialchars($text,ENT_QUOTES | ENT_SUBSTITUTE,'UTF-8');
+	};
+//	one card per extension
 	foreach($content as $contentv):
-		unset($result);
-//		retrieve extension content (pmid based)
 		$result = explode('###',$contentv);
-		if(($result === false) || ($result == 0)):
+		if(count($result) < 6):
 			continue;
 		endif;
-		echo "<tr valign=\"top\">\n";
-//		handle pmids (columns)
-		for($i = 0;$i < count($loginfo['columns']);$i++):
-			if(!$configuration['show_beta'] && (strpos($result[1],'RELEASE') === false)):
-//				check for beta state
-				continue;
-			else:
-				if($i == count($loginfo['columns']) - 1):
-//					something unsupported exist
-					if(!empty($result[6])):
-						$unsupported = explode(',',str_replace(' ','',$result[6]));
-						for($k = 0;$k < count($unsupported);$k++):  // check for unsupported release / architecture / platforms
-							if(!check_min_release($unsupported[$k]) || ($unsupported[$k] == $g['arch']) || ($unsupported[$k] == $g['platform'])):
-								echo "<td {$loginfo['columns'][$i]['param']} class='{$loginfo['columns'][$i]['class']}'> <img src='{$image_path}status_disabled.png' border='0' alt='' title='".gettext('Unsupported architecture/platform/release').': '.$unsupported[$k]."' /></td>\n";
-//								unsupported, therefore we leave and proceed to the next extension in the list
-								continue 2;
-							endif;
-						endfor;
-					endif;
-//					check if extension is already installed (existing config.xml or postinit cmd entry)
-					$already_installed = false;
-					echo "<td {$loginfo['columns'][$i]['param']} class='{$loginfo['columns'][$i]['class']}' ";
-					if((isset($config[$result[2]])) || (log_get_status($result[2]) == 1)):
-						echo "><img src='{$image_path}status_enabled.png' border='0' alt='' title='".gettext('Enabled')."' /";
-						$already_installed = true;
-					endif;
-					if(!$already_installed || $configuration['re_install']):
-//						data for installation
-						echo "><input title='".gettext('Select to install')."' type='checkbox' name='name[".$j."][extension]' value='".$result[2]."' />
-							<input type='hidden' name='name[".$j."][truename]' value='".$result[0]."' />
-							<input type='hidden' name='name[".$j."][command1]' value='".$result[3]."' />
-							<input type='hidden' name='name[".$j."][command2]' value='".$result[4]."' />";
-					endif;
-					echo "</td>\n";
-//					EOcount
-				else:
-					echo "<td {$loginfo['columns'][$i]['param']} class='{$loginfo['columns'][$i]['class']}'>" . $result[$loginfo['columns'][$i]['pmid']] . "</td>\n";
+		if(!$configuration['show_beta'] && (strpos($result[1],'RELEASE') === false)):
+			continue;
+		endif;
+		$unsupported = '';
+		if(!empty($result[6])):
+			foreach(explode(',',str_replace(' ','',trim($result[6]))) as $item):
+				if(!check_min_release($item) || ($item == $g['arch']) || ($item == $g['platform'])):
+					$unsupported = $item;
+					break;
 				endif;
-			endif;	//EObeta-check
-		endfor;  // EOcolumns
-		echo "</tr>\n";
+			endforeach;
+		endif;
+		$installed = (isset($config[$result[2]])) || (log_get_status($result[2]) == 1);
+		$state = ($unsupported !== '') ? 'unsupported' : ($installed ? 'installed' : 'missing');
+		$label = [
+			'unsupported' => gettext('Unsupported architecture/platform/release') . ': ' . $unsupported,
+			'installed' => gettext('Installed'),
+			'missing' => gettext('Not installed')
+		];
+		$parts = preg_split('/<br\s*\/?>/i',$result[5],2);
+		echo '<article class="obi-card" data-state="',$state,'">';
+		echo '<h3>',$h(trim(strip_tags($result[0]),"\xEF\xBB\xBF \t")),'</h3>';
+		echo '<div class="obi-version">',trim(strip_tags(str_ireplace('<br>',' ',$result[1]))),'</div>';
+		echo '<div class="obi-state ',$state,'">',$h($label[$state]),'</div>';
+		echo '<div>',strip_tags($parts[0]),'</div>';
+		if(!empty($parts[1])):
+			echo '<details><summary>',$h(gettext('Description')),'</summary>',$parts[1],'</details>';
+		endif;
+		if($state !== 'unsupported' && (!$installed || $configuration['re_install'])):
+			foreach(['extension' => $result[2],'truename' => $result[0],'command1' => $result[3],'command2' => $result[4]] as $key => $value):
+				echo '<input type="hidden" name="name[',$j,'][',$key,']" value="',$h($value),'">';
+			endforeach;
+			echo '<div class="obi-action">';
+			echo '<button type="button" class="formbtn" data-action="install" data-confirm="',$h(gettext('Ready to install the selected extensions?')),'">',$h(gettext('Install')),'</button>';
+			if($installed):
+				echo ' <button type="button" class="formbtn" data-action="cleanup" data-confirm="',$h(gettext('Ready to cleanup selected entries?')),'" title="',$h(gettext("Cleanup of config and command scripts for selected entries - THIS DOES NOT PERFORM ANY UNINSTALL PROCEDURE NOR REMOVE FILES/DIRECTORIES FROM THE SERVER! Regular uninstallation should be done inside of the extensions!")),'">',$h(gettext('Cleanup')),'</button>';
+			endif;
+			echo '</div>';
+		endif;
+		echo "</article>\n";
 		$j++;
 	endforeach;
 }
@@ -358,69 +351,44 @@ bindtextdomain($domain,$localeOSDirectory);
 include 'fbegin.inc';
 bindtextdomain($domain,$localeExtDirectory);
 ?>
-<form action="<?php echo $app['config.name']; ?>.php" method="post" name="iform" id="iform" onsubmit="spinner()">
-	<table width="100%" border="0" cellpadding="0" cellspacing="0">
-		<tr>
-			<td class="tabnavtbl">
-				<ul id="tabnav">
-					<li class="tabact"><a href="onebuttoninstaller.php"><span><?=gettext("Install");?></span></a></li>
-					<li class="tabinact"><a href="onebuttoninstaller-config.php"><span><?=gettext("Configuration");?></span></a></li>
-					<li class="tabinact"><a href="onebuttoninstaller-update_extension.php"><span><?=gettext("Maintenance");?></span></a></li>
-				</ul>
-			</td>
-		</tr>
-		<tr>
-			<td class="tabcont">
+<link rel="stylesheet" href="ext/onebuttoninstaller/obi.css">
+<form action="<?php echo $app['config.name']; ?>.php" method="post" name="iform" id="iform">
+	<div class="obi">
 <?php
-				if(!empty($input_errors)):
-					print_input_errors($input_errors);
+		obi_sidebar('onebuttoninstaller.php');
+?>
+		<div class="obi-main">
+			<div class="obi-progress" aria-live="polite"><b></b><i></i></div>
+<?php
+			if(!empty($input_errors)):
+				print_input_errors($input_errors);
+			endif;
+			if(!empty($savemsg)):
+				print_info_box($savemsg);
+			endif;
+			if(!empty($errormsg)):
+				print_error_box($errormsg);
+			endif;
+			foreach(['re_install' => gettext('Re-install'),'show_beta' => gettext('Beta releases')] as $key => $title):
+				if($configuration[$key]):
+					echo '<div class="obi-state">',htmlspecialchars(sprintf(gettext("Option '%s' in '%s' is enabled!"),$title,gettext('Configuration'))),'</div>';
 				endif;
-				if(!empty($savemsg)):
-					print_info_box($savemsg);
-				endif;
-				if(!empty($errormsg)):
-					print_error_box($errormsg);
-				endif;
-				$remarkmsg = '';
-				if($configuration['re_install']):
-					$remarkmsg .= "<li>" . sprintf(gettext("Option '%s' in '%s' is enabled!"),gettext("Re-install"),gettext("Configuration")) . "</li>";
-				endif;
-				if($configuration['show_beta']):
-					$remarkmsg .= "<li>" . sprintf(gettext("Option '%s' in '%s' is enabled!"),gettext("Beta releases"),gettext("Configuration")) . "</li>";
-				endif;
-				html_remark('storage_path',gettext('Common directory') . " - {$configuration['storage_path']}",$remarkmsg);
+			endforeach;
+			echo '<div class="obi-state">',htmlspecialchars(gettext('Common directory') . " - {$configuration['storage_path']}"),'</div>';
 ?>
-				<br />
-				<table width="100%" border="0" cellpadding="0" cellspacing="0">
+			<div class="obi-cards">
 <?php
-					log_display($loginfo[$log]);
+				log_display($loginfo[$log]);
 ?>
-				</table>
-				<div id="remarks">
+			</div>
+			<p class="obi-state"><?=gettext("After successful installation extensions can be found under the 'Extensions' entry in the navigation bar.");?><br><?=gettext('Some extensions need to finish their installation procedures on their own extension page before they will be shown as installed!');?></p>
+			<button type="button" class="formbtn" data-action="update"><?=gettext('Update extensions list');?></button>
+		</div>
+	</div>
 <?php
-					html_remark('note',gettext('Note'),gettext("After successful installation extensions can be found under the 'Extensions' entry in the navigation bar.")."<br /><b>".gettext('Some extensions need to finish their installation procedures on their own extension page before they will be shown as installed!')."</b><br /><br />");
-					html_remark('legend',sprintf(gettext('Icons in the %s column'),"'".gettext('Install')."'"),'');
+	include 'formend.inc';
 ?>
-					<img src='<?=$image_path?>status_disabled.png' border='0' alt='' title='' />&nbsp;&nbsp;&nbsp;<?php echo "... ".gettext('The extension can not be installed because of an unsupported architecture/platform/release of the system. Hover with the mouse over the icon to see what is unsupported.');?><br />
-					<img src='<?=$image_path?>status_enabled.png' border='0' alt='' title='' />&nbsp;&nbsp;&nbsp;<?php echo "... ".gettext('The extension is already installed.'); ?><br /><br />
-				</div>
-				<div id="submit">
-					<input name="install" type="submit" class="formbtn" title="<?=gettext('Install extensions');?>" value="<?=gettext('Install');?>" onclick="return confirm('<?=gettext('Ready to install the selected extensions?');?>')" />
-<?php
-						if($configuration['re_install']):
-?>
-							<input name="cleanup" type="submit" class="formbtn" title="<?=gettext("Cleanup of config and command scripts for selected entries - THIS DOES NOT PERFORM ANY UNINSTALL PROCEDURE NOR REMOVE FILES/DIRECTORIES FROM THE SERVER! Regular uninstallation should be done inside of the extensions!");?>" value="<?=gettext('Cleanup');?>" onclick="return confirm('<?=gettext('Ready to cleanup selected entries?');?>')" />
-<?php
-						endif;
-?>
-					<input name="update" type="submit" class="formbtn" title="<?=gettext('Update extensions list');?>" value="<?=gettext('Update');?>" />
-				</div>
-<?php
-				include 'formend.inc';
-?>
-			</td>
-		</tr>
-	</table>
 </form>
+<script src="ext/onebuttoninstaller/obi.js"></script>
 <?php
 include 'fend.inc';

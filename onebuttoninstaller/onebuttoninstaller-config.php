@@ -47,6 +47,7 @@ $app['repository.raw'] = 'https://raw.github.com/' . $app['repository.path'] . $
 
 $config_file = "ext/{$app['config.name']}/{$app['config.name']}.conf";
 require_once "ext/{$app['config.name']}/extension-lib.inc";
+require_once "ext/{$app['config.name']}/sidebar.inc";
 $domain = strtolower(get_product_name());
 $localeOSDirectory = '/usr/local/share/locale';
 $localeExtDirectory = "/usr/local/share/locale-{$app['config.name']}";
@@ -178,22 +179,13 @@ function enable_change(enable_change) {
 //]]>
 </script>
 <form action="<?php echo $app['config.name']; ?>-config.php" method="post" name="iform" id="iform" onsubmit="spinner()">
+	<link rel="stylesheet" href="ext/onebuttoninstaller/obi.css">
+	<div class="obi">
+<?php
+		obi_sidebar('onebuttoninstaller-config.php',(bool)$configuration['enable']);
+?>
+		<div class="obi-main">
 	<table width="100%" border="0" cellpadding="0" cellspacing="0">
-		<tr>
-			<td class="tabnavtbl">
-				<ul id="tabnav">
-<?php
-					if($configuration['enable']):
-?>
-						<li class="tabinact"><a href="onebuttoninstaller.php"><span><?=gettext('Install');?></span></a></li>
-<?php
-					endif;
-?>
-					<li class="tabact"><a href="onebuttoninstaller-config.php"><span><?=gettext('Configuration');?></span></a></li>
-					<li class="tabinact"><a href="onebuttoninstaller-update_extension.php"><span><?=gettext('Maintenance');?></span></a></li>
-				</ul>
-			</td>
-		</tr>
 		<tr>
 			<td class="tabcont">
 <?php
@@ -221,6 +213,8 @@ function enable_change(enable_change) {
 			</td>
 		</tr>
 	</table>
+		</div>
+	</div>
 <?php
 	include 'formend.inc';
 ?>
