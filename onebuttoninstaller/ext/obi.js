@@ -21,7 +21,8 @@
 		var search = document.getElementById('obi-search');
 		if (!search) { return; }
 		search.value = query;
-		document.getElementById('obi-clear').hidden = query === '';
+		// XigmaNAS 15 puts its own button in the box; ours is for where it does not, as after a change of page.
+		document.getElementById('obi-clear').hidden = query === '' || search.classList.contains('hasclearfield');
 		var cards = document.querySelectorAll('.obi-card');
 		var needle = query.toLowerCase();
 		var matches = function (card, name) {
@@ -106,7 +107,7 @@
 		}
 		var button = event.target.closest('button');
 		if (!button) { return; }
-		if (button.id === 'obi-clear') {
+		if (button.id === 'obi-clear' || button.matches('.obi-search .clearfield')) {
 			query = '';
 			apply();
 			document.getElementById('obi-search').focus();
@@ -133,6 +134,7 @@
 		if (event.key === 'Escape') {
 			event.target.value = query = '';
 			apply();
+			if (window.jQuery) { window.jQuery(event.target).trigger('change'); }
 		}
 	});
 	window.addEventListener('resize', stretch);
