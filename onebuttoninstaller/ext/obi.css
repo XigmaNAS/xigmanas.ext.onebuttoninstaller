@@ -35,3 +35,6 @@ span.obi-logo{display:flex;align-items:center;justify-content:center;color:#fff;
 .obi-card summary{transition:color .18s ease}
 @keyframes obi-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.obi-item,.obi-card,.obi-main.obi-enter{animation:none;transition:none}.obi-card:hover{transform:none}}
+a.obi-link{display:flex;flex:none;cursor:pointer;border-radius:8px;text-decoration:none;transition:transform .18s ease,filter .18s ease}
+a.obi-link:hover{transform:scale(1.08);filter:brightness(1.12)}
+a.obi-link span.obi-logo{color:#fff}
