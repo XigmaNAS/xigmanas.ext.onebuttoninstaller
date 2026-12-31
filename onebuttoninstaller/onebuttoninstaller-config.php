@@ -165,7 +165,7 @@ bindtextdomain($domain,$localeOSDirectory);
 include 'fbegin.inc';
 bindtextdomain($domain,$localeExtDirectory);
 ?>
-<script>
+<script data-obi>
 //<![CDATA[
 function enable_change(enable_change) {
 	var endis = !(document.iform.enable.checked || enable_change);
@@ -178,7 +178,7 @@ function enable_change(enable_change) {
 }
 //]]>
 </script>
-<form action="<?php echo $app['config.name']; ?>-config.php" method="post" name="iform" id="iform" onsubmit="spinner()">
+<form action="<?php echo $app['config.name']; ?>-config.php" method="post" name="iform" id="iform">
 	<link rel="stylesheet" href="ext/onebuttoninstaller/obi.css">
 	<div class="obi">
 <?php
@@ -219,10 +219,11 @@ function enable_change(enable_change) {
 	include 'formend.inc';
 ?>
 </form>
-<script>
+<script data-obi>
 <!--
 enable_change(false);
 //-->
 </script>
+<script src="ext/onebuttoninstaller/obi.js"></script>
 <?php
 include 'fend.inc';

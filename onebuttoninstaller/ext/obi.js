@@ -1,14 +1,18 @@
-// Filters the cards and installs without reloading the page.
+// Moves between the pages of the extension and sends its forms without reloading.
 (function () {
 	var filter = 'all', query = '', busy = false;
 
 	function apply() {
+		var search = document.getElementById('obi-search');
+		if (!search) { return; }
+		search.value = query;
 		var cards = document.querySelectorAll('.obi-card');
 		var count = {all: cards.length, installed: 0, missing: 0};
+		var needle = query.toLowerCase();
 		cards.forEach(function (card) {
 			var state = card.dataset.state;
 			if (state === 'installed' || state === 'missing') { count[state]++; }
-			card.hidden = (filter !== 'all' && state !== filter) || card.textContent.toLowerCase().indexOf(query) < 0;
+			card.hidden = (filter !== 'all' && state !== filter) || card.textContent.toLowerCase().indexOf(needle) < 0;
 		});
 		document.querySelectorAll('[data-filter]').forEach(function (button) {
 			button.classList.toggle('active', button.dataset.filter === filter);
@@ -16,32 +20,71 @@
 		});
 	}
 
-	function send(data, label) {
+	function progress(label) {
+		var bar = document.querySelector('.obi-progress');
+		if (!bar) {
+			bar = document.createElement('div');
+			bar.className = 'obi-progress';
+			bar.setAttribute('aria-live', 'polite');
+			bar.innerHTML = '<b></b><i></i>';
+			document.querySelector('.obi-main').prepend(bar);
+		}
+		bar.querySelector('b').textContent = label;
+		bar.classList.add('busy');
+		return bar;
+	}
+
+	// Replaces the form, the title and the page scripts with the ones of the answer.
+	function show(page, address) {
+		var fresh = page.getElementById('iform');
+		if (!fresh || !fresh.querySelector('.obi')) { location.assign(address); return false; }
+		document.getElementById('iform').replaceWith(document.adoptNode(fresh));
+		var title = document.getElementById('pgtitle'), newTitle = page.getElementById('pgtitle');
+		if (title && newTitle) { title.replaceWith(document.adoptNode(newTitle)); }
+		document.title = page.title;
+		page.querySelectorAll('script[data-obi]').forEach(function (source) {
+			var script = document.createElement('script');
+			script.textContent = source.textContent;
+			document.body.appendChild(script);
+			script.remove();
+		});
+		apply();
+		return true;
+	}
+
+	function load(address, label, options, push) {
 		if (busy) { return; }
 		busy = true;
-		var progress = document.querySelector('.obi-progress');
-		progress.querySelector('b').textContent = label;
-		progress.classList.add('busy');
-		progress.scrollIntoView({block: 'nearest'});
-		data.append('authtoken', document.querySelector('#iform [name=authtoken]').value);
-		var form = document.getElementById('iform');
-		fetch(form.getAttribute('action'), {method: 'POST', body: data, credentials: 'same-origin'})
-			.then(function (response) { return response.text(); })
+		var bar = progress(label);
+		var answered = address;
+		fetch(address, Object.assign({credentials: 'same-origin'}, options))
+			.then(function (response) {
+				answered = response.url;
+				return response.text();
+			})
 			.then(function (html) {
-				var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('iform');
-				if (!fresh) { location.reload(); return; }
-				document.getElementById('iform').replaceWith(document.adoptNode(fresh));
-				document.getElementById('obi-search').value = query;
-				apply();
-				document.querySelector('.obi-main').scrollIntoView({block: 'start'});
+				if (!show(new DOMParser().parseFromString(html, 'text/html'), answered)) { return; }
+				if (push && answered !== location.href) { history.pushState(null, '', answered); }
+				window.scrollTo(0, 0);
 			})
 			.catch(function (error) {
-				progress.querySelector('b').textContent = label + ': ' + error.message;
+				bar.querySelector('b').textContent = label + ': ' + error.message;
 			})
 			.finally(function () { busy = false; });
 	}
 
+	function post(data, label) {
+		load(document.getElementById('iform').getAttribute('action'), label, {method: 'POST', body: data}, true);
+	}
+
 	document.addEventListener('click', function (event) {
+		var link = event.target.closest('a.obi-item');
+		if (link) {
+			if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) { return; }
+			event.preventDefault();
+			load(link.href, link.textContent, {}, true);
+			return;
+		}
 		var button = event.target.closest('button');
 		if (!button) { return; }
 		if (button.dataset.filter) {
@@ -51,21 +94,32 @@
 			event.preventDefault();
 			if (button.dataset.confirm && !confirm(button.dataset.confirm)) { return; }
 			var data = new FormData();
+			data.append('authtoken', document.querySelector('#iform [name=authtoken]').value);
 			var card = button.closest('.obi-card');
 			if (card) {
 				card.querySelectorAll('input[type=hidden]').forEach(function (input) { data.append(input.name, input.value); });
 			}
 			data.append(button.dataset.action, button.textContent);
-			send(data, button.textContent + (card ? ': ' + card.querySelector('h3').textContent : ''));
+			post(data, button.textContent + (card ? ': ' + card.querySelector('h3').textContent : ''));
 		}
 	});
 	document.addEventListener('input', function (event) {
 		if (event.target.id === 'obi-search') {
-			query = event.target.value.toLowerCase();
+			query = event.target.value;
 			apply();
 		}
 	});
-	document.addEventListener('submit', function (event) { event.preventDefault(); });
+	document.addEventListener('submit', function (event) {
+		if (event.target.id !== 'iform') { return; }
+		event.preventDefault();
+		var data = new FormData(event.target);
+		var button = event.submitter;
+		if (button && button.name) { data.append(button.name, button.value); }
+		post(data, button ? button.value : '');
+	});
+	window.addEventListener('popstate', function () {
+		load(location.href, '', {}, false);
+	});
 	window.addEventListener('beforeunload', function (event) {
 		if (busy) { event.preventDefault(); event.returnValue = ''; }
 	});

@@ -112,7 +112,7 @@ bindtextdomain($domain,$localeOSDirectory);
 include 'fbegin.inc';
 bindtextdomain($domain,$localeExtDirectory);
 ?>
-<form action="<?php echo $app['config.name']; ?>-update_extension.php" method="post" name="iform" id="iform" onsubmit="spinner()">
+<form action="<?php echo $app['config.name']; ?>-update_extension.php" method="post" name="iform" id="iform">
 	<link rel="stylesheet" href="ext/onebuttoninstaller/obi.css">
 	<div class="obi">
 <?php
@@ -175,5 +175,6 @@ bindtextdomain($domain,$localeExtDirectory);
 		</div>
 	</div>
 </form>
+<script src="ext/onebuttoninstaller/obi.js"></script>
 <?php
 include 'fend.inc';
