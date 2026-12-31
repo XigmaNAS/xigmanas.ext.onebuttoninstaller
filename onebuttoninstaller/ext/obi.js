@@ -153,6 +153,11 @@
 			return element;
 		};
 		dialog.className = 'obi-dialog' + (sign === '!' ? ' obi-danger' : '');
+		// the bar of the titles of the theme, with a cross which closes like the first button
+		var cross = add(add(dialog, 'div', 'obi-bar', ''), 'button', 'obi-x', '×');
+		cross.type = 'button';
+		cross.setAttribute('aria-label', buttons[0].label);
+		cross.addEventListener('click', function () { dialog.close(''); });
 		var body = add(dialog, 'div', 'obi-question', '');
 		add(body, 'span', 'obi-sign', sign).setAttribute('aria-hidden', 'true');
 		var words = add(body, 'div', 'obi-words', '');
@@ -163,8 +168,9 @@
 			words.appendChild(content);
 		}
 		var row = add(dialog, 'div', 'obi-answers', '');
-		var focus = buttons.map(function (entry) {
-			var element = add(row, 'button', 'obi-close', entry.label);
+		var focus = buttons.map(function (entry, index) {
+			// the last one is the one which goes on
+			var element = add(row, 'button', 'obi-close' + (index === buttons.length - 1 ? ' obi-primary' : ''), entry.label);
 			element.type = 'button';
 			element.addEventListener('click', function () { dialog.close(entry.value); });
 			return element;
