@@ -114,11 +114,10 @@
 		var button = event.target.closest('button');
 		if (!button) { return; }
 		if (button.hasAttribute('data-more')) {
-			button.nextElementSibling.showModal();
-			return;
-		}
-		if (button.hasAttribute('data-close')) {
-			button.closest('dialog').close();
+			var description = button.nextElementSibling.cloneNode(true);
+			description.hidden = false;
+			popup('i', button.closest('.obi-card').querySelector('h3').textContent, description,
+				[{label: button.dataset.closeLabel, value: ''}]);
 			return;
 		}
 		if (button.id === 'obi-clear' || button.matches('.obi-search .clearfield')) {
@@ -131,7 +130,7 @@
 			document.querySelector('.obi-main').scrollTop = 0;
 		} else if (button.dataset.action) {
 			event.preventDefault();
-			if (button.dataset.confirm && !confirm(button.dataset.confirm)) { return; }
+			ask(button, function () {
 			var data = new FormData();
 			data.append('authtoken', document.querySelector('#iform [name=authtoken]').value);
 			var card = button.closest('.obi-card');
@@ -140,8 +139,55 @@
 			}
 			data.append(button.dataset.action, button.textContent);
 			post(data, button.textContent + (card ? ': ' + card.querySelector('h3').textContent : ''));
+			});
 		}
 	});
+	// The only window of the store: a sign, a title, a text or some elements, and its buttons.
+	// then() gets the value of the button, or '' when the window is closed in another way.
+	function popup(sign, title, content, buttons, then) {
+		var dialog = document.createElement('dialog');
+		var add = function (parent, tag, name, text) {
+			var element = parent.appendChild(document.createElement(tag));
+			element.className = name;
+			element.textContent = text;
+			return element;
+		};
+		dialog.className = 'obi-dialog' + (sign === '!' ? ' obi-danger' : '');
+		var body = add(dialog, 'div', 'obi-question', '');
+		add(body, 'span', 'obi-sign', sign).setAttribute('aria-hidden', 'true');
+		var words = add(body, 'div', 'obi-words', '');
+		add(words, 'h3', '', title);
+		if (typeof content === 'string') {
+			add(words, 'p', 'obi-message', content);
+		} else {
+			words.appendChild(content);
+		}
+		var row = add(dialog, 'div', 'obi-answers', '');
+		var focus = buttons.map(function (entry) {
+			var element = add(row, 'button', 'obi-close', entry.label);
+			element.type = 'button';
+			element.addEventListener('click', function () { dialog.close(entry.value); });
+			return element;
+		})[0];
+		dialog.addEventListener('close', function () {
+			dialog.remove();
+			if (then) { then(dialog.returnValue); }
+		});
+		document.body.appendChild(dialog);
+		dialog.showModal();
+		focus.focus();
+	}
+	// the question of a button with data-confirm, instead of the one of the browser
+	function ask(button, then) {
+		if (!button || !button.dataset.confirm) { then(); return; }
+		var label = button.value || button.textContent;
+		var card = button.closest('.obi-card');
+		popup(button.hasAttribute('data-danger') ? '!' : '?',
+			label + (card ? ': ' + card.querySelector('h3').textContent : ''),
+			button.dataset.confirm,
+			[{label: button.dataset.cancel, value: ''}, {label: label, value: 'yes'}],
+			function (answer) { if (answer === 'yes') { then(); } });
+	}
 	document.addEventListener('keydown', function (event) {
 		if (event.target.id !== 'obi-search') { return; }
 		if (event.key === 'Enter') { event.preventDefault(); }
@@ -165,7 +211,7 @@
 		var data = new FormData(event.target);
 		var button = event.submitter;
 		if (button && button.name) { data.append(button.name, button.value); }
-		post(data, button ? button.value : '');
+		ask(button, function () { post(data, button ? button.value : ''); });
 	});
 	window.addEventListener('popstate', function () {
 		load(location.href, '', {}, false);

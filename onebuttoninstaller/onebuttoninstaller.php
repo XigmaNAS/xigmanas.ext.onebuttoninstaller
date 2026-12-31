@@ -205,19 +205,19 @@ function obi_cards(array $catalog) {
 		echo '<div class="obi-state ',$state,'">',$h($label[$state]),'</div>';
 		echo '<div>',strip_tags($parts[0]),'</div>';
 		if(!empty($parts[1]) || $entry['url'] !== ''):
-//			a window over the page, so that the card and its row keep their size
-			echo '<button type="button" class="obi-more" data-more>',$h(gettext('Description')),'</button>';
-			echo '<dialog class="obi-dialog" aria-label="',$h($title),'"><h3>',$h($title),'</h3><div>',$entry['description'],'</div>';
+//			the text waits hidden in the card, where the search finds it, until the window shows it
+			echo '<button type="button" class="obi-more" data-more data-close-label="',$h(gettext('Close')),'">',$h(gettext('Description')),'</button>';
+			echo '<div class="obi-description" hidden><div>',$entry['description'],'</div>';
 			if(preg_match('#^https://#',$entry['url'])):
 				echo '<p><a href="',$h($entry['url']),'" target="_blank" rel="noopener noreferrer">',$h($entry['url']),'</a></p>';
 			endif;
-			echo '<button type="button" class="obi-close" data-close>',$h(gettext('Close')),'</button></dialog>';
+			echo '</div>';
 		endif;
 		if($state !== 'unsupported' && (!$installed || $configuration['re_install'])):
 			echo '<div class="obi-action">';
-			echo '<button type="submit" data-action="install" data-confirm="',$h(gettext('Ready to install the selected extensions?')),'">',$h(gettext('Install')),'</button>';
+			echo '<button type="submit" data-action="install" data-cancel="',$h(gettext('Cancel')),'" data-confirm="',$h(gettext('Ready to install the selected extensions?')),'">',$h(gettext('Install')),'</button>';
 			if($installed):
-				echo ' <button type="submit" data-action="cleanup" data-confirm="',$h(gettext('Ready to cleanup selected entries?')),'" title="',$h(gettext("Cleanup of config and command scripts for selected entries - THIS DOES NOT PERFORM ANY UNINSTALL PROCEDURE NOR REMOVE FILES/DIRECTORIES FROM THE SERVER! Regular uninstallation should be done inside of the extensions!")),'">',$h(gettext('Cleanup')),'</button>';
+				echo ' <button type="submit" data-action="cleanup" data-danger data-cancel="',$h(gettext('Cancel')),'" data-confirm="',$h(gettext('Ready to cleanup selected entries?')),'" title="',$h(gettext("Cleanup of config and command scripts for selected entries - THIS DOES NOT PERFORM ANY UNINSTALL PROCEDURE NOR REMOVE FILES/DIRECTORIES FROM THE SERVER! Regular uninstallation should be done inside of the extensions!")),'">',$h(gettext('Cleanup')),'</button>';
 			endif;
 			echo '</div>';
 		endif;

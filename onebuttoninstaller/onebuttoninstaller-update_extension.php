@@ -143,8 +143,8 @@ bindtextdomain($domain,$localeExtDirectory);
 					html_remark('note_remove',gettext('Note'),gettext("Removing {$configuration['appname']} integration from the system will leave the installation folder untouched - remove the files using Windows Explorer, FTP or some other tool of your choice. <br /><b>Please note: this page will no longer be available.</b> You'll have to re-run {$configuration['appname']} extension installation to get it back onto your system."));
 ?>
 					<br />
-					<input id="ext_update" name="ext_update" type="submit" class="formbtn" value="<?=gettext('Update Extension');?>" onclick="return confirm('<?=gettext('The selected operation will be completed. Please do not click any other buttons!');?>')" />
-					<input id="ext_remove" name="ext_remove" type="submit" class="formbtn" value="<?=gettext('Remove Extension');?>" onclick="return confirm('<?=gettext('Do you really want to remove the extension from the system?');?>')" />
+					<input id="ext_update" name="ext_update" type="submit" class="formbtn" value="<?=gettext('Update Extension');?>" data-cancel="<?=htmlspecialchars(gettext('Cancel'));?>" data-confirm="<?=htmlspecialchars(gettext('The selected operation will be completed. Please do not click any other buttons!'));?>" />
+					<input id="ext_remove" name="ext_remove" type="submit" class="formbtn" value="<?=gettext('Remove Extension');?>" data-danger data-cancel="<?=htmlspecialchars(gettext('Cancel'));?>" data-confirm="<?=htmlspecialchars(gettext('Do you really want to remove the extension from the system?'));?>" />
 				</div>
 				<table width="100%" border="0" cellpadding="6" cellspacing="0">
 <?php
