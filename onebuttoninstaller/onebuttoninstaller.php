@@ -194,6 +194,10 @@ function obi_cards(array $catalog) {
 				break;
 			endif;
 		endforeach;
+//		the logo opens the repository of the extension
+		if(preg_match('#^https://#',$entry['url'])):
+			$logo = '<a class="obi-link" href="' . $h($entry['url']) . '" target="_blank" rel="noopener noreferrer" title="' . $h($entry['url']) . '" aria-label="' . $h($title) . '">' . $logo . '</a>';
+		endif;
 		echo '<div class="obi-head">',$logo,'<div><h3>',$h($title),'</h3>';
 		echo '<div class="obi-version">',$h(trim(strtoupper($entry['channel']) . ' ' . $entry['version'])),' · ',$h($categories[$entry['category']] ?? $entry['category']),'</div></div></div>';
 		echo '<div class="obi-state ',$state,'">',$h($label[$state]),'</div>';
