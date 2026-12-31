@@ -38,7 +38,7 @@ require_once 'guiconfig.inc';
 
 $app = [
 	'name' => 'OneButtonInstaller',
-	'version' => 'v0.5.0',
+	'version' => 'v0.5.1',
 	'config.name' => 'onebuttoninstaller',
 	'repository.path' => 'XigmaNAS/xigmanas.ext.'
 ];
@@ -205,11 +205,13 @@ function obi_cards(array $catalog) {
 		echo '<div class="obi-state ',$state,'">',$h($label[$state]),'</div>';
 		echo '<div>',strip_tags($parts[0]),'</div>';
 		if(!empty($parts[1]) || $entry['url'] !== ''):
-			echo '<details><summary>',$h(gettext('Description')),'</summary>',$parts[1] ?? '';
+//			a window over the page, so that the card and its row keep their size
+			echo '<button type="button" class="obi-more" data-more>',$h(gettext('Description')),'</button>';
+			echo '<dialog class="obi-dialog" aria-label="',$h($title),'"><h3>',$h($title),'</h3><div>',$entry['description'],'</div>';
 			if(preg_match('#^https://#',$entry['url'])):
 				echo '<p><a href="',$h($entry['url']),'" target="_blank" rel="noopener noreferrer">',$h($entry['url']),'</a></p>';
 			endif;
-			echo '</details>';
+			echo '<button type="button" class="obi-close" data-close>',$h(gettext('Close')),'</button></dialog>';
 		endif;
 		if($state !== 'unsupported' && (!$installed || $configuration['re_install'])):
 			echo '<div class="obi-action">';

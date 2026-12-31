@@ -38,7 +38,7 @@ require_once 'guiconfig.inc';
 
 $app = [
 	'name' => 'OneButtonInstaller',
-	'version' => 'v0.5.0',
+	'version' => 'v0.5.1',
 	'config.name' => 'onebuttoninstaller',
 	'repository.path' => 'XigmaNAS/xigmanas.ext.'
 ];
