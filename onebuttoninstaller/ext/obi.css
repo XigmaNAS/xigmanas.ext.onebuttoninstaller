@@ -1,6 +1,6 @@
 .obi{min-height:calc(100vh - var(--obi-used,150px));box-sizing:border-box;display:grid;grid-template-columns:200px minmax(0,1fr);border:1px solid #d5d9de;border-radius:8px;overflow:hidden;background:#fff}
 .obi-sidebar{display:flex;flex-direction:column;gap:2px;padding:12px 8px;background:#f8f9fa;border-right:1px solid #e9ecef}
-.obi-sidebar input{margin-bottom:8px;padding:6px 8px;border:1px solid #ced4da;border-radius:6px}
+.obi-sidebar input{margin-bottom:8px;padding:2px 4px;min-width:0}
 .obi-sidebar hr{border:0;border-top:1px solid #e9ecef;margin:8px 0;width:100%}
 .obi-item{display:flex;justify-content:space-between;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:#333;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
 .obi-item:hover{background:#eef1f4}
@@ -27,3 +27,10 @@ span.obi-logo{display:flex;align-items:center;justify-content:center;color:#fff;
 .obi-progress i{display:block;height:4px;margin-top:4px;border-radius:4px;background:linear-gradient(90deg,#e7f0fb 0,#3875d6 50%,#e7f0fb 100%);background-size:200% 100%;animation:obi-run 1.2s linear infinite}
 @keyframes obi-run{from{background-position:200% 0}to{background-position:0 0}}
 @media(max-width:700px){.obi{grid-template-columns:1fr}.obi-sidebar{border-right:0}}
+.obi-item{transition:background-color .18s ease,color .18s ease}
+.obi-card{animation:obi-in .24s ease-out;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.obi-card:hover{border-color:#c6d6ea;box-shadow:0 4px 12px rgba(0,0,0,.07);transform:translateY(-2px)}
+.obi-main.obi-enter{animation:obi-in .24s ease-out}
+.obi-card summary{transition:color .18s ease}
+@keyframes obi-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.obi-item,.obi-card,.obi-main.obi-enter{animation:none;transition:none}.obi-card:hover{transform:none}}

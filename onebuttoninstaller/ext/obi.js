@@ -61,6 +61,7 @@
 			document.body.appendChild(script);
 			script.remove();
 		});
+		document.querySelector('.obi-main').classList.add('obi-enter');
 		apply();
 		return true;
 	}
@@ -117,7 +118,12 @@
 		}
 	});
 	document.addEventListener('keydown', function (event) {
-		if (event.key === 'Enter' && event.target.id === 'obi-search') { event.preventDefault(); }
+		if (event.target.id !== 'obi-search') { return; }
+		if (event.key === 'Enter') { event.preventDefault(); }
+		if (event.key === 'Escape') {
+			event.target.value = query = '';
+			apply();
+		}
 	});
 	window.addEventListener('resize', stretch);
 	window.addEventListener('load', stretch);
