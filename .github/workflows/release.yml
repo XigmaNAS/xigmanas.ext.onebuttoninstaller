@@ -1,0 +1,25 @@
+# A tag v<number> drafts the release with the package which the installer downloads.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checks
+        run: |
+          test "$(cat onebuttoninstaller/version.txt)" = "$GITHUB_REF_NAME" || { echo "::error::version.txt is not $GITHUB_REF_NAME"; exit 1; }
+          python3 -m json.tool onebuttoninstaller/extensions.json > /dev/null
+          git ls-files '*.php' '*.inc' | while read -r file; do php -l "$file" > /dev/null; done
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          package="onebuttoninstaller-$(echo "$GITHUB_REF_NAME" | tr -d .).zip"
+          # the installer strips two folders
+          git archive --format=zip --prefix=obi/ -o "$package" HEAD onebuttoninstaller
+          gh release create "$GITHUB_REF_NAME" "$package" --draft --title "$GITHUB_REF_NAME" --notes "See release_notes.txt."

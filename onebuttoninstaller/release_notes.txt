@@ -1,4 +1,10 @@
 ﻿Version Date        Description
+0.5.0	2026.12.31  N: sidebar, cards with logos and categories, no page reloads
+                    N: catalog in extensions.json, Web Terminal, Tailscale and NTP Server added
+                    N: newest version of each extension, asked once a day
+                    C: downloads check the certificate, the browser only sends the id of an extension
+                    C: the store lives in the organization XigmaNAS
+
 0.4.3	2025.10.17  F: Minor updates
 
 0.4.2	2022.07.26  F: General bug fixes
