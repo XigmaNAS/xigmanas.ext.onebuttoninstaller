@@ -207,9 +207,9 @@ function obi_cards(array $catalog) {
 		endif;
 		if($state !== 'unsupported' && (!$installed || $configuration['re_install'])):
 			echo '<div class="obi-action">';
-			echo '<button type="button" class="formbtn" data-action="install" data-confirm="',$h(gettext('Ready to install the selected extensions?')),'">',$h(gettext('Install')),'</button>';
+			echo '<button type="submit" data-action="install" data-confirm="',$h(gettext('Ready to install the selected extensions?')),'">',$h(gettext('Install')),'</button>';
 			if($installed):
-				echo ' <button type="button" class="formbtn" data-action="cleanup" data-confirm="',$h(gettext('Ready to cleanup selected entries?')),'" title="',$h(gettext("Cleanup of config and command scripts for selected entries - THIS DOES NOT PERFORM ANY UNINSTALL PROCEDURE NOR REMOVE FILES/DIRECTORIES FROM THE SERVER! Regular uninstallation should be done inside of the extensions!")),'">',$h(gettext('Cleanup')),'</button>';
+				echo ' <button type="submit" data-action="cleanup" data-confirm="',$h(gettext('Ready to cleanup selected entries?')),'" title="',$h(gettext("Cleanup of config and command scripts for selected entries - THIS DOES NOT PERFORM ANY UNINSTALL PROCEDURE NOR REMOVE FILES/DIRECTORIES FROM THE SERVER! Regular uninstallation should be done inside of the extensions!")),'">',$h(gettext('Cleanup')),'</button>';
 			endif;
 			echo '</div>';
 		endif;
@@ -371,7 +371,7 @@ bindtextdomain($domain,$localeExtDirectory);
 ?>
 			</div>
 			<p class="obi-state"><?=gettext("After successful installation extensions can be found under the 'Extensions' entry in the navigation bar.");?><br><?=gettext('Some extensions need to finish their installation procedures on their own extension page before they will be shown as installed!');?></p>
-			<button type="button" class="formbtn" data-action="update"><?=gettext('Update extensions list');?></button>
+			<button type="submit" data-action="update"><?=gettext('Update extensions list');?></button>
 		</div>
 	</div>
 <?php

@@ -2,7 +2,18 @@
 (function () {
 	var filter = 'all', query = '', busy = false;
 
+	// What the page uses above and below the box: the rest of the window is for it.
+	function stretch() {
+		var box = document.querySelector('.obi');
+		if (!box) { return; }
+		var main = box.closest('main'), footer = document.querySelector('footer');
+		var used = box.getBoundingClientRect().top + window.scrollY + (main ? main.scrollTop : 0) +
+			(footer ? footer.offsetHeight : 0) + 8;
+		box.style.setProperty('--obi-used', Math.ceil(used) + 'px');
+	}
+
 	function apply() {
+		stretch();
 		var search = document.getElementById('obi-search');
 		if (!search) { return; }
 		search.value = query;
@@ -105,6 +116,11 @@
 			post(data, button.textContent + (card ? ': ' + card.querySelector('h3').textContent : ''));
 		}
 	});
+	document.addEventListener('keydown', function (event) {
+		if (event.key === 'Enter' && event.target.id === 'obi-search') { event.preventDefault(); }
+	});
+	window.addEventListener('resize', stretch);
+	window.addEventListener('load', stretch);
 	document.addEventListener('input', function (event) {
 		if (event.target.id === 'obi-search') {
 			query = event.target.value;
