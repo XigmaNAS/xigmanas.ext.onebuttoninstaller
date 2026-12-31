@@ -54,6 +54,7 @@ $config_file = sprintf('ext/%1$s/%1$s.conf',$app['config.name']);
 require_once "ext/{$app['config.name']}/extension-lib.inc";
 require_once "ext/{$app['config.name']}/sidebar.inc";
 require_once "ext/{$app['config.name']}/catalog.inc";
+require_once "ext/{$app['config.name']}/versions.inc";
 $domain = strtolower(get_product_name());
 $localeOSDirectory = '/usr/local/share/locale';
 $localeExtDirectory = "/usr/local/share/locale-{$app['config.name']}";
@@ -170,6 +171,7 @@ function obi_cards(array $catalog) {
 		return htmlspecialchars($text,ENT_QUOTES | ENT_SUBSTITUTE,'UTF-8');
 	};
 	$categories = obi_catalog_categories();
+	$versions = obi_versions_read("{$configuration['rootfolder']}/versions.json");
 	foreach($catalog as $id => $entry):
 		if(!$configuration['show_beta'] && ($entry['channel'] !== 'release')):
 			continue;
@@ -199,7 +201,7 @@ function obi_cards(array $catalog) {
 			$logo = '<a class="obi-link" href="' . $h($entry['url']) . '" target="_blank" rel="noopener noreferrer" title="' . $h($entry['url']) . '" aria-label="' . $h($title) . '">' . $logo . '</a>';
 		endif;
 		echo '<div class="obi-head">',$logo,'<div><h3>',$h($title),'</h3>';
-		echo '<div class="obi-version">',$h(trim(strtoupper($entry['channel']) . ' ' . $entry['version'])),' · ',$h($categories[$entry['category']] ?? $entry['category']),'</div></div></div>';
+		echo '<div class="obi-version">',$h(trim(strtoupper($entry['channel']) . ' ' . obi_version_shown($entry['version'],$versions[$id] ?? ''))),' · ',$h($categories[$entry['category']] ?? $entry['category']),'</div></div></div>';
 		echo '<div class="obi-state ',$state,'">',$h($label[$state]),'</div>';
 		echo '<div>',strip_tags($parts[0]),'</div>';
 		if(!empty($parts[1]) || $entry['url'] !== ''):
@@ -336,6 +338,16 @@ if($message !== false):
 	$savemsg .= $message;
 endif;
 $catalog = obi_catalog_load($catalog_file);
+//	ask for the versions in the background, once a day or with "Update extensions list"
+$versions_file = "{$configuration['rootfolder']}/versions.json";
+if($catalog !== null && (isset($_POST['update']) || !is_file($versions_file) || filemtime($versions_file) < time() - 86400)):
+//	marked as asked now, so that other requests do not start it again
+	if(!is_file($versions_file)):
+		file_put_contents($versions_file,'{}');
+	endif;
+	touch($versions_file);
+	exec(sprintf('/usr/sbin/daemon -f /usr/bin/env -i /usr/local/bin/php-cgi -q %s > /dev/null 2>&1',escapeshellarg("{$configuration['rootfolder']}/versions.php")));
+endif;
 if($catalog === null):
 	$catalog = [];
 	$errormsg .= sprintf(gettext('File %s not found!'),$catalog_file) . "<br />";

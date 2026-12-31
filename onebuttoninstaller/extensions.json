@@ -262,6 +262,7 @@
 		},
 		{
 			"id": "bastille-init",
+			"version_url": "https://raw.githubusercontent.com/JRGTH/xigmanas-bastille-extension/master/version",
 			"name": "Bastille Manager",
 			"channel": "release",
 			"version": "1.5.19",
