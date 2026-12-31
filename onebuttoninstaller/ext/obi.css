@@ -11,6 +11,9 @@
 .obi-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid #e3e6ea;border-radius:10px;color:#333}
 .obi-card[hidden]{display:none}
 .obi-card h3{margin:0;font-size:14px}
+.obi-head{display:flex;gap:10px;align-items:center}
+.obi-logo{flex:none;width:36px;height:36px;border-radius:8px;object-fit:contain}
+span.obi-logo{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:17px}
 .obi-version{font-size:11px;color:#6c757d}
 .obi-state{font-size:12px;color:#6c757d}
 .obi-state.installed{color:#1c7c36}

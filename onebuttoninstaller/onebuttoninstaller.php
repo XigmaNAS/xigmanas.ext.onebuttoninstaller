@@ -229,8 +229,18 @@ function log_display($loginfo) {
 		];
 		$parts = preg_split('/<br\s*\/?>/i',$result[5],2);
 		echo '<article class="obi-card" data-state="',$state,'">';
-		echo '<h3>',$h(trim(strip_tags($result[0]),"\xEF\xBB\xBF \t")),'</h3>';
-		echo '<div class="obi-version">',trim(strip_tags(str_ireplace('<br>',' ',$result[1]))),'</div>';
+		$title = trim(strip_tags($result[0]),"\xEF\xBB\xBF \t");
+//		logo of the extension: ext/icons/<name of the config entry>.svg or .png, else its initial
+		$logo = '<span class="obi-logo" style="background:hsl(' . (crc32($title) % 360) . ',45%,42%)">' . $h(mb_substr($title,0,1)) . '</span>';
+		foreach(['svg','png'] as $type):
+			$file = 'icons/' . basename($result[2]) . '.' . $type;
+			if(is_file(__DIR__ . '/ext/' . $file)):
+				$logo = '<img class="obi-logo" src="ext/onebuttoninstaller/' . $h($file) . '" alt="">';
+				break;
+			endif;
+		endforeach;
+		echo '<div class="obi-head">',$logo,'<div><h3>',$h($title),'</h3>';
+		echo '<div class="obi-version">',trim(strip_tags(str_ireplace('<br>',' ',$result[1]))),'</div></div></div>';
 		echo '<div class="obi-state ',$state,'">',$h($label[$state]),'</div>';
 		echo '<div>',strip_tags($parts[0]),'</div>';
 		if(!empty($parts[1])):
