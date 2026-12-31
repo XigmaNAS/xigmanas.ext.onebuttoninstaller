@@ -21,6 +21,7 @@
 		var search = document.getElementById('obi-search');
 		if (!search) { return; }
 		search.value = query;
+		document.getElementById('obi-clear').hidden = query === '';
 		var cards = document.querySelectorAll('.obi-card');
 		var needle = query.toLowerCase();
 		var matches = function (card, name) {
@@ -105,7 +106,11 @@
 		}
 		var button = event.target.closest('button');
 		if (!button) { return; }
-		if (button.dataset.filter) {
+		if (button.id === 'obi-clear') {
+			query = '';
+			apply();
+			document.getElementById('obi-search').focus();
+		} else if (button.dataset.filter) {
 			filter = button.dataset.filter;
 			apply();
 			document.querySelector('.obi-main').scrollTop = 0;

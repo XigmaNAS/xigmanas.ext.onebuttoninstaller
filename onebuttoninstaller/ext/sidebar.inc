@@ -7,7 +7,9 @@ function obi_sidebar(string $active,bool $enabled = true,array $categories = [])
 	echo '<nav class="obi-sidebar">';
 	if($enabled):
 		if($active === 'onebuttoninstaller.php'):
+			echo '<div class="obi-search">';
 			echo '<input type="text" id="obi-search" autocomplete="off" placeholder="',htmlspecialchars(gettext('Search')),'" aria-label="',htmlspecialchars(gettext('Search')),'">';
+			echo '<button type="button" id="obi-clear" title="',htmlspecialchars(gettext('Clear')),'" aria-label="',htmlspecialchars(gettext('Clear')),'" hidden>&times;</button></div>';
 			foreach(['all' => gettext('Extensions'),'installed' => gettext('Installed'),'missing' => gettext('Not installed')] as $key => $title):
 				printf('<button type="button" class="obi-item%s" data-filter="%s">%s<span></span></button>',($key === 'all') ? ' active' : '',$key,htmlspecialchars($title));
 			endforeach;
