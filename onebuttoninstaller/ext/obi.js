@@ -7,16 +7,18 @@
 		if (!search) { return; }
 		search.value = query;
 		var cards = document.querySelectorAll('.obi-card');
-		var count = {all: cards.length, installed: 0, missing: 0};
 		var needle = query.toLowerCase();
+		var matches = function (card, name) {
+			return name === 'all' || card.dataset.state === name || 'cat:' + card.dataset.category === name;
+		};
 		cards.forEach(function (card) {
-			var state = card.dataset.state;
-			if (state === 'installed' || state === 'missing') { count[state]++; }
-			card.hidden = (filter !== 'all' && state !== filter) || card.textContent.toLowerCase().indexOf(needle) < 0;
+			card.hidden = !matches(card, filter) || card.textContent.toLowerCase().indexOf(needle) < 0;
 		});
 		document.querySelectorAll('[data-filter]').forEach(function (button) {
 			button.classList.toggle('active', button.dataset.filter === filter);
-			button.querySelector('span').textContent = count[button.dataset.filter];
+			button.querySelector('span').textContent = Array.prototype.filter.call(cards, function (card) {
+				return matches(card, button.dataset.filter);
+			}).length;
 		});
 	}
 
@@ -97,7 +99,7 @@
 			data.append('authtoken', document.querySelector('#iform [name=authtoken]').value);
 			var card = button.closest('.obi-card');
 			if (card) {
-				card.querySelectorAll('input[type=hidden]').forEach(function (input) { data.append(input.name, input.value); });
+				data.append('id', card.dataset.id);
 			}
 			data.append(button.dataset.action, button.textContent);
 			post(data, button.textContent + (card ? ': ' + card.querySelector('h3').textContent : ''));

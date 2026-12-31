@@ -124,5 +124,6 @@ require_once "{$install_dir}/{$app['config.name']}-start.php";
 if($new_installation):
 	echo "\nInstallation completed, use WebGUI | Extensions | {$app['name']} to configure the application!\n";
 endif;
+$return_val = mwexec("fetch -o {$install_dir}/extensions.json {$app['repository.raw']}/master/{$app['config.name']}/extensions.json",false);
 //	finally fetch the most recent extensions list to get the latest changes if not already in the master release
 $return_val = mwexec("fetch -o {$install_dir}/extensions.txt {$app['repository.raw']}/master/{$app['config.name']}/extensions.txt",false);
