@@ -10,6 +10,10 @@
 		var used = box.getBoundingClientRect().top + window.scrollY + (main ? main.scrollTop : 0) +
 			(footer ? footer.offsetHeight : 0) + 8;
 		box.style.setProperty('--obi-used', Math.ceil(used) + 'px');
+		// whatever the page still adds below would make it scroll as a whole
+		var page = main || document.documentElement;
+		var extra = page.scrollHeight - page.clientHeight;
+		if (extra > 0) { box.style.setProperty('--obi-used', Math.ceil(used + extra) + 'px'); }
 	}
 
 	function apply() {
@@ -104,6 +108,7 @@
 		if (button.dataset.filter) {
 			filter = button.dataset.filter;
 			apply();
+			document.querySelector('.obi-main').scrollTop = 0;
 		} else if (button.dataset.action) {
 			event.preventDefault();
 			if (button.dataset.confirm && !confirm(button.dataset.confirm)) { return; }
