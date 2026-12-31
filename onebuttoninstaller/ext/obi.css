@@ -38,7 +38,7 @@ span.obi-logo{display:flex;align-items:center;justify-content:center;color:#fff;
 .obi-message{margin:0;white-space:pre-line}
 .obi-sign{flex:none;width:42px;height:42px;border-radius:50%;background:#e3ecf8;color:#2f5d9a;font-size:22px;font-weight:bold;line-height:42px;text-align:center}
 .obi-danger .obi-sign{background:#fde5e5;color:#d32f2f}
-.obi-answers{flex:none;display:flex;justify-content:flex-end;gap:12px;padding:10px 24px;border-top:1px solid var(--bgc-lhe,#bbb)}
+.obi-answers{flex:none;display:flex;justify-content:flex-end;gap:12px;padding:10px 24px}
 .obi-close{padding:5px 18px;border:1px solid var(--boc-button,#767676);border-radius:4px;background:var(--bgc-area-data,#eee);color:var(--txc-input-rw,#000);font-weight:bold;cursor:pointer}
 .obi-primary{border-color:rgba(0,0,0,.15);background-image:linear-gradient(#95a7c0,#97aac2,#8197b4);background-image:var(--bgi-topic,linear-gradient(#95a7c0,#97aac2,#8197b4));color:var(--txc-topic,#fff)}
 .obi-primary:hover{filter:brightness(1.08)}
