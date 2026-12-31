@@ -38,9 +38,9 @@ require_once 'guiconfig.inc';
 
 $app = [
 	'name' => 'OneButtonInstaller',
-	'version' => 'v0.4.3',
+	'version' => 'v0.5.0',
 	'config.name' => 'onebuttoninstaller',
-	'repository.path' => 'ms49434/xigmanas.ext.'
+	'repository.path' => 'XigmaNAS/xigmanas.ext.'
 ];
 $app['repository.url'] = 'https://github.com/' . $app['repository.path'] . $app['config.name'];
 $app['repository.raw'] = 'https://raw.github.com/' . $app['repository.path'] . $app['config.name'];

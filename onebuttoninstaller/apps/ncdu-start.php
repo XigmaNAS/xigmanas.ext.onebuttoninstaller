@@ -34,7 +34,7 @@ $app = [
 	'version' => 'v0.4.2',
 	'config.name' => 'onebuttoninstaller',
 //	'repository.path' => 'crestAT/nas4free-',
-	'repository.path' => 'ms49434/xigmanas.ext.'
+	'repository.path' => 'XigmaNAS/xigmanas.ext.'
 ];
 $app['repository.url'] = 'https://github.com/' . $app['repository.path'] . $app['config.name'];
 $app['repository.raw'] = 'https://raw.github.com/' . $app['repository.path'] . $app['config.name'];
