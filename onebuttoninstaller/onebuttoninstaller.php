@@ -53,6 +53,7 @@ endif;
 $config_file = sprintf('ext/%1$s/%1$s.conf',$app['config.name']);
 require_once "ext/{$app['config.name']}/extension-lib.inc";
 require_once "ext/{$app['config.name']}/sidebar.inc";
+require_once "ext/{$app['config.name']}/catalog.inc";
 $domain = strtolower(get_product_name());
 $localeOSDirectory = '/usr/local/share/locale';
 $localeExtDirectory = "/usr/local/share/locale-{$app['config.name']}";
@@ -88,23 +89,6 @@ $pingReturnVal = mwexec("ping -c1 {$pingServer}",true);
 if($pingReturnVal != 0):
 	$input_errors[] = sprintf(gettext("Internet connection or the server '%s' is not available, please check your DNS settings under %s > %s | %s. Currently the first IPv4 DNS server address is set to '%s'"),$pingServer,gettext('System'),gettext('General Setup'),gettext('DNS'),$config['system']['dnsserver'][0]);
 endif;
-$log = 0;
-$loginfo = [
-	[
-		'visible' => true,
-		'desc' => gettext('Extensions'),
-		'logfile' => "{$configuration['rootfolder']}/extensions.txt",
-		'filename' => 'extensions.txt',
-		'type' => 'plain',
-		'pattern' => '/^(.*)###(.*)###(.*)###(.*)###(.*)###(.*)###(.*)$/',
-		'columns' => [
-			['title' => gettext('Extension'),'class' => 'listlr','param' => 'align="left" valign="middle" style="font-weight:bold" nowrap','pmid' => 0],
-			['title' => gettext('Version'),'class' => 'listr','param' => 'align="center" valign="middle"','pmid' => 1],
-			['title' => gettext('Description'),'class' => 'listr','param' => 'align="left" valign="middle"','pmid' => 5],
-			['title' => gettext('Install'),'class' => 'listr','param' => 'align="center" valign="middle"','pmid' => 4]
-		]
-	]
-];
 //	create FreeBSD $current_release for min_release check
 $product_version = explode('.',get_product_version());
 $current_release = $product_version[0] . '.' . $product_version[1] . $product_version[2] . $product_version[3] . get_product_revision();
@@ -131,16 +115,6 @@ function check_min_release($min_release) {
 //	else:
 //		$savemsg .= "{$sup} = NOT SUPPORTED";
 //	endif;
-function log_get_contents($logfile) {
-	$content = [];
-	if(is_file($logfile)):
-		exec("cat {$logfile}",$extensions);
-	else:
-		return;
-	endif;
-	$content = $extensions;
-	return $content;
-}
 function log_get_status($cmd_entry) {
 	global $config;
 
@@ -173,83 +147,65 @@ function log_get_status($cmd_entry) {
 		return 0;
 	endif;
 }
-function log_display($loginfo) {
-	global $g,$config,$configuration;
+// First item of the unsupported list of an extension which applies to this system, or ''.
+function obi_unsupported(array $entry) {
+	global $g;
 
-	if(!is_array($loginfo)):
-		return;
-	endif;
-	$content = log_get_contents($loginfo['logfile']);
-	if(empty($content)):
-		return;
-	endif;
-	sort($content);
-	$j = 0;
-/*
- * EXTENSIONS.TXT format description: PARAMETER DELIMITER -> ###
- *						PMID	COMMENT
- * name:				0		extension name
- * version:				1		extension version (base for config entry - could change for newer versions), check for beta releases
- * xmlstring:			2		config.xml or installation directory
- * command(list)1:		3		execution of SHELL commands / scripts (e.g. download installer, untar, chmod, ...)
- * command(list)2:		4		empty ("-") or PHP script name (file MUST exist)
- * description:			5		plain text which can include HTML tags
- * unsupported			6		unsupported architecture, plattform, release
- *								architectures:	x86, x64, rpi, rpi2, bananapi
- *								platforms:		embedded, full, livecd, liveusb
- *								releases:		9.3, 10.2, 10.3032853, 10.3032898, 11.0, ...
- */
+	foreach($entry['unsupported'] as $item):
+		if(!check_min_release($item) || ($item == $g['arch']) || ($item == $g['platform'])):
+			return $item;
+		endif;
+	endforeach;
+	return '';
+}
+function obi_installed(array $entry) {
+	global $config;
+
+	return isset($config[$entry['id']]) || (log_get_status($entry['id']) == 1);
+}
+function obi_cards(array $catalog) {
+	global $configuration;
+
 	$h = function($text) {
 		return htmlspecialchars($text,ENT_QUOTES | ENT_SUBSTITUTE,'UTF-8');
 	};
-//	one card per extension
-	foreach($content as $contentv):
-		$result = explode('###',$contentv);
-		if(count($result) < 6):
+	$categories = obi_catalog_categories();
+	foreach($catalog as $id => $entry):
+		if(!$configuration['show_beta'] && ($entry['channel'] !== 'release')):
 			continue;
 		endif;
-		if(!$configuration['show_beta'] && (strpos($result[1],'RELEASE') === false)):
-			continue;
-		endif;
-		$unsupported = '';
-		if(!empty($result[6])):
-			foreach(explode(',',str_replace(' ','',trim($result[6]))) as $item):
-				if(!check_min_release($item) || ($item == $g['arch']) || ($item == $g['platform'])):
-					$unsupported = $item;
-					break;
-				endif;
-			endforeach;
-		endif;
-		$installed = (isset($config[$result[2]])) || (log_get_status($result[2]) == 1);
+		$unsupported = obi_unsupported($entry);
+		$installed = obi_installed($entry);
 		$state = ($unsupported !== '') ? 'unsupported' : ($installed ? 'installed' : 'missing');
 		$label = [
 			'unsupported' => gettext('Unsupported architecture/platform/release') . ': ' . $unsupported,
 			'installed' => gettext('Installed'),
 			'missing' => gettext('Not installed')
 		];
-		$parts = preg_split('/<br\s*\/?>/i',$result[5],2);
-		echo '<article class="obi-card" data-state="',$state,'">';
-		$title = trim(strip_tags($result[0]),"\xEF\xBB\xBF \t");
-//		logo of the extension: ext/icons/<name of the config entry>.svg or .png, else its initial
+		$title = $entry['name'];
+		$parts = preg_split('/<br\s*\/?>/i',$entry['description'],2);
+		echo '<article class="obi-card" data-id="',$h($id),'" data-state="',$state,'" data-category="',$h($entry['category']),'">';
+//		logo of the extension: ext/icons/<id>.svg or .png, else its initial
 		$logo = '<span class="obi-logo" style="background:hsl(' . (crc32($title) % 360) . ',45%,42%)">' . $h(mb_substr($title,0,1)) . '</span>';
 		foreach(['svg','png'] as $type):
-			$file = 'icons/' . basename($result[2]) . '.' . $type;
+			$file = 'icons/' . $id . '.' . $type;
 			if(is_file(__DIR__ . '/ext/' . $file)):
 				$logo = '<img class="obi-logo" src="ext/onebuttoninstaller/' . $h($file) . '" alt="">';
 				break;
 			endif;
 		endforeach;
 		echo '<div class="obi-head">',$logo,'<div><h3>',$h($title),'</h3>';
-		echo '<div class="obi-version">',trim(strip_tags(str_ireplace('<br>',' ',$result[1]))),'</div></div></div>';
+		echo '<div class="obi-version">',$h(trim(strtoupper($entry['channel']) . ' ' . $entry['version'])),' · ',$h($categories[$entry['category']] ?? $entry['category']),'</div></div></div>';
 		echo '<div class="obi-state ',$state,'">',$h($label[$state]),'</div>';
 		echo '<div>',strip_tags($parts[0]),'</div>';
-		if(!empty($parts[1])):
-			echo '<details><summary>',$h(gettext('Description')),'</summary>',$parts[1],'</details>';
+		if(!empty($parts[1]) || $entry['url'] !== ''):
+			echo '<details><summary>',$h(gettext('Description')),'</summary>',$parts[1] ?? '';
+			if(preg_match('#^https://#',$entry['url'])):
+				echo '<p><a href="',$h($entry['url']),'" target="_blank" rel="noopener noreferrer">',$h($entry['url']),'</a></p>';
+			endif;
+			echo '</details>';
 		endif;
 		if($state !== 'unsupported' && (!$installed || $configuration['re_install'])):
-			foreach(['extension' => $result[2],'truename' => $result[0],'command1' => $result[3],'command2' => $result[4]] as $key => $value):
-				echo '<input type="hidden" name="name[',$j,'][',$key,']" value="',$h($value),'">';
-			endforeach;
 			echo '<div class="obi-action">';
 			echo '<button type="button" class="formbtn" data-action="install" data-confirm="',$h(gettext('Ready to install the selected extensions?')),'">',$h(gettext('Install')),'</button>';
 			if($installed):
@@ -258,9 +214,25 @@ function log_display($loginfo) {
 			echo '</div>';
 		endif;
 		echo "</article>\n";
-		$j++;
 	endforeach;
 }
+//	the browser only sends the id of an extension, the commands come from the catalog
+$catalog_file = "{$configuration['rootfolder']}/extensions.json";
+if(isset($_POST['install']) || isset($_POST['cleanup'])):
+	$catalog = obi_catalog_load($catalog_file) ?? [];
+	$entry = $catalog[is_string($_POST['id'] ?? null) ? $_POST['id'] : ''] ?? null;
+	unset($_POST['name']);
+	$allowed = false;
+	if($entry !== null):
+		$installed = obi_installed($entry);
+		$allowed = isset($_POST['install']) ? ((obi_unsupported($entry) === '') && (!$installed || $configuration['re_install'])) : ($installed && $configuration['re_install']);
+	endif;
+	if($allowed):
+		$_POST['name'] = [['extension' => $entry['id'],'truename' => $entry['name'],'command1' => $entry['command'],'command2' => ($entry['script'] !== '') ? $entry['script'] : '-']];
+	else:
+		$errormsg .= gettext('Installation error') . '<br />';
+	endif;
+endif;
 if(isset($_POST['cleanup'],$_POST['name'])):
 	foreach($_POST['name'] as $line):
 		if(isset($line['extension'])):
@@ -341,21 +313,28 @@ $configuration['postinit'] ??= '';
 $configuration['shutdown'] ??= '';
 $configuration['rc_uuid_start'] ??= '';
 $configuration['rc_uuid_stop'] ??= '';
-//	extensions list file handling for => manual update | auto update | missing file | file older than 24 hours
-if(isset($_POST['update']) || ($configuration['auto_update'] && !isset($_POST['install'])) || !is_file("{$configuration['rootfolder']}/extensions.txt") || filemtime("{$configuration['rootfolder']}/extensions.txt") < time() - 86400):
-	$return_val = mwexec("fetch -o {$configuration['rootfolder']}/extensions.txt {$app['repository.raw']}/master/onebuttoninstaller/extensions.txt",false);
-	if($return_val == 0):
+//	catalog handling for => manual update | auto update | missing file | file older than 24 hours
+if(isset($_POST['update']) || ($configuration['auto_update'] && !isset($_POST['install'])) || !is_file($catalog_file) || filemtime($catalog_file) < time() - 86400):
+//	the file in use is only replaced by a catalog which can be read
+	$download = "{$catalog_file}.new";
+	$return_val = mwexec("fetch -o " . escapeshellarg($download) . " {$app['repository.raw']}/master/onebuttoninstaller/extensions.json",false);
+	if($return_val == 0 && obi_catalog_load($download) !== null && rename($download,$catalog_file)):
 		$savemsg .= gettext('New extensions list successfully downloaded!') . '<br />';
 	else:
 		$errormsg .= gettext('Unable to retrieve extensions list from server!') . '<br />';
+		if(is_file($download)):
+			unlink($download);
+		endif;
 	endif;
 endif;   // EOupdate
 $message = ext_check_version("{$configuration['rootfolder']}/version_server.txt",'onebuttoninstaller',$configuration['version'],gettext('Maintenance'));
 if($message !== false):
 	$savemsg .= $message;
 endif;
-if(!is_file("{$configuration['rootfolder']}/extensions.txt")):
-	$errormsg .= sprintf(gettext('File %s not found!'),"{$configuration['rootfolder']}/extensions.txt") . "<br />";
+$catalog = obi_catalog_load($catalog_file);
+if($catalog === null):
+	$catalog = [];
+	$errormsg .= sprintf(gettext('File %s not found!'),$catalog_file) . "<br />";
 endif;
 bindtextdomain($domain,$localeOSDirectory);
 include 'fbegin.inc';
@@ -365,7 +344,7 @@ bindtextdomain($domain,$localeExtDirectory);
 <form action="<?php echo $app['config.name']; ?>.php" method="post" name="iform" id="iform">
 	<div class="obi">
 <?php
-		obi_sidebar('onebuttoninstaller.php');
+		obi_sidebar('onebuttoninstaller.php',true,obi_catalog_categories());
 ?>
 		<div class="obi-main">
 			<div class="obi-progress" aria-live="polite"><b></b><i></i></div>
@@ -388,7 +367,7 @@ bindtextdomain($domain,$localeExtDirectory);
 ?>
 			<div class="obi-cards">
 <?php
-				log_display($loginfo[$log]);
+				obi_cards($catalog);
 ?>
 			</div>
 			<p class="obi-state"><?=gettext("After successful installation extensions can be found under the 'Extensions' entry in the navigation bar.");?><br><?=gettext('Some extensions need to finish their installation procedures on their own extension page before they will be shown as installed!');?></p>
