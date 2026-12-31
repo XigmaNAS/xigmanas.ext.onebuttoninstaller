@@ -1,0 +1,30 @@
+# Checks of every push and pull request.
+name: ci
+on:
+  push:
+    branches: ['**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax of PHP and JavaScript
+        run: |
+          git ls-files '*.php' '*.inc' | while read -r file; do php -l "$file" > /dev/null || exit 1; done
+          node --check onebuttoninstaller/ext/obi.js
+      - name: The catalog can be read, its icons belong to an extension
+        run: |
+          php -r '
+            require "onebuttoninstaller/ext/catalog.inc";
+            $catalog = obi_catalog_load("onebuttoninstaller/extensions.json");
+            if($catalog === null) { fwrite(STDERR,"extensions.json is not a valid catalog\n"); exit(1); }
+            foreach(glob("onebuttoninstaller/ext/icons/*.{svg,png}",GLOB_BRACE) as $icon) {
+              if(!isset($catalog[pathinfo($icon,PATHINFO_FILENAME)])) { fwrite(STDERR,"icon without extension: $icon\n"); exit(1); }
+            }
+            foreach($catalog as $id => $entry) {
+              if(str_contains($entry["command"],"--no-verify")) { fwrite(STDERR,"$id downloads without checking the certificate\n"); exit(1); }
+            }
+            echo count($catalog)," extensions\n";'
