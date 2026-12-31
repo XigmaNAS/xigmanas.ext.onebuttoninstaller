@@ -343,7 +343,7 @@ $configuration['rc_uuid_start'] ??= '';
 $configuration['rc_uuid_stop'] ??= '';
 //	extensions list file handling for => manual update | auto update | missing file | file older than 24 hours
 if(isset($_POST['update']) || ($configuration['auto_update'] && !isset($_POST['install'])) || !is_file("{$configuration['rootfolder']}/extensions.txt") || filemtime("{$configuration['rootfolder']}/extensions.txt") < time() - 86400):
-	$return_val = mwexec("fetch --no-verify-hostname --no-verify-peer -o {$configuration['rootfolder']}/extensions.txt {$app['repository.raw']}/master/onebuttoninstaller/extensions.txt",false);
+	$return_val = mwexec("fetch -o {$configuration['rootfolder']}/extensions.txt {$app['repository.raw']}/master/onebuttoninstaller/extensions.txt",false);
 	if($return_val == 0):
 		$savemsg .= gettext('New extensions list successfully downloaded!') . '<br />';
 	else:

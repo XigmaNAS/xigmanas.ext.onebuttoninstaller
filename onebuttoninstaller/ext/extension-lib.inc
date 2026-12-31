@@ -238,7 +238,7 @@ if(!function_exists('ext_check_version')):
 		if(!is_file($test_filename) || filemtime($test_filename) < (time() - 86400)):
 			$fetch_file = escapeshellarg($test_filename);
 			$fetch_url = escapeshellarg(sprintf('%s/master/%s/version.txt',$app['repository.raw'],$extension_name));
-			$fetch_cmd = sprintf('fetch --no-verify-hostname --no-verify-peer -o %s %s',$fetch_file,$fetch_url);
+			$fetch_cmd = sprintf('fetch -o %s %s',$fetch_file,$fetch_url);
 			$return_val = mwexec($fetch_cmd,false);
 			if($return_val == 0):
 				$cat_file = escapeshellarg($test_filename);

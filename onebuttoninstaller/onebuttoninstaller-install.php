@@ -62,7 +62,7 @@ $install_dir = dirname(__FILE__);
 //	create stripped version name
 $vs = str_replace('.','',$app['version']);
 //	fetch release archive
-$return_val = mwexec("fetch --no-verify-hostname --no-verify-peer -vo {$install_dir}/master.zip '{$app['repository.url']}/releases/download/{$app['version']}/{$app['config.name']}-{$vs}.zip'",false);
+$return_val = mwexec("fetch -vo {$install_dir}/master.zip '{$app['repository.url']}/releases/download/{$app['version']}/{$app['config.name']}-{$vs}.zip'",false);
 if($return_val == 0):
 	$return_val = mwexec("tar -xf {$install_dir}/master.zip -C {$install_dir} --exclude='.git*' --strip-components 2",true);
 	if($return_val == 0):
@@ -125,4 +125,4 @@ if($new_installation):
 	echo "\nInstallation completed, use WebGUI | Extensions | {$app['name']} to configure the application!\n";
 endif;
 //	finally fetch the most recent extensions list to get the latest changes if not already in the master release
-$return_val = mwexec("fetch --no-verify-hostname --no-verify-peer -o {$install_dir}/extensions.txt {$app['repository.raw']}/master/{$app['config.name']}/extensions.txt",false);
+$return_val = mwexec("fetch -o {$install_dir}/extensions.txt {$app['repository.raw']}/master/{$app['config.name']}/extensions.txt",false);

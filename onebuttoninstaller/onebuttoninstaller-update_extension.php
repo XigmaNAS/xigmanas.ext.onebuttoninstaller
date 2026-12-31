@@ -81,13 +81,13 @@ $pgtitle = [gettext('Extensions'),gettext($configuration['appname']) . ' ' . $co
 if(is_file("{$configuration['rootfolder']}/oneload")):
 	require_once "{$configuration['rootfolder']}/oneload";
 endif;
-$return_val = mwexec("fetch --no-verify-hostname --no-verify-peer -o {$configuration['rootfolder']}/version_server.txt {$app['repository.raw']}/master/{$app['config.name']}/version.txt",false);
+$return_val = mwexec("fetch -o {$configuration['rootfolder']}/version_server.txt {$app['repository.raw']}/master/{$app['config.name']}/version.txt",false);
 if($return_val == 0):
 	$server_version = exec("cat {$configuration['rootfolder']}/version_server.txt");
 	if($server_version != $configuration['version']):
 		$savemsg .= sprintf(gettext("New extension version %s available, push '%s' button to install the new version!"),$server_version,gettext('Update Extension'));
 	endif;
-	mwexec("fetch --no-verify-hostname --no-verify-peer -o {$configuration['rootfolder']}/release_notes.txt {$app['repository.raw']}/master/{$app['config.name']}/release_notes.txt",false);
+	mwexec("fetch -o {$configuration['rootfolder']}/release_notes.txt {$app['repository.raw']}/master/{$app['config.name']}/release_notes.txt",false);
 else:
 	$server_version = gettext('Unable to retrieve version from server!');
 endif;
@@ -100,7 +100,7 @@ if(isset($_POST['ext_remove']) && $_POST['ext_remove']):
 endif;
 if(isset($_POST['ext_update']) && $_POST['ext_update']):
 //	download installer & install
-	$return_val = mwexec("fetch --no-verify-hostname --no-verify-peer -vo {$configuration['rootfolder']}/{$app['config.name']}-install.php '{$app['repository.raw']}/master/{$app['config.name']}/{$app['config.name']}-install.php'",false);
+	$return_val = mwexec("fetch -vo {$configuration['rootfolder']}/{$app['config.name']}-install.php '{$app['repository.raw']}/master/{$app['config.name']}/{$app['config.name']}-install.php'",false);
 	if($return_val == 0):
 		require_once "{$configuration['rootfolder']}/{$app['config.name']}-install.php";
 		header('Refresh:8');
