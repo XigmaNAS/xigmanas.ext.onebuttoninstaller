@@ -24,8 +24,13 @@ span.obi-logo{display:flex;align-items:center;justify-content:center;color:#fff;
 .obi-state{font-size:12px;color:var(--txc-page-title,#777)}
 .obi-state.installed{color:#1c7c36}
 .obi-state.unsupported{color:#a33}
-.obi-card details{font-size:12px}
-.obi-card summary{cursor:pointer;color:var(--txc-a-link,#00c)}
+.obi-more{align-self:flex-start;border:0;padding:0;background:transparent;color:var(--txc-a-link,#00c);font-size:12px;cursor:pointer}
+.obi-more:hover{text-decoration:underline}
+.obi-dialog{box-sizing:border-box;width:min(560px,92vw);max-height:80vh;overflow-y:auto;padding:18px 20px;border:1px solid var(--bgc-lhe,#bbb);border-radius:10px;background:var(--bgc-area-data,#eee);color:var(--txc-root,#000);box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.obi-dialog[open]{animation:obi-in .2s ease-out}
+.obi-dialog::backdrop{background:rgba(0,0,0,.4)}
+.obi-dialog h3{margin:0 0 10px;font-size:15px}
+.obi-close{margin-top:8px;padding:2px 12px;border:1px solid var(--boc-button,#767676);border-radius:2px;background:var(--bgc-area-data,#eee);color:var(--txc-input-rw,#000);font-weight:bold;cursor:pointer}
 .obi-card .obi-action{margin-top:auto;align-self:flex-start}
 .obi-progress{display:none;position:sticky;top:0;z-index:1;margin-bottom:10px;background:var(--bgc-area-data,#eee)}
 .obi-progress.busy{display:block}
@@ -36,9 +41,8 @@ span.obi-logo{display:flex;align-items:center;justify-content:center;color:#fff;
 .obi-card{animation:obi-in .24s ease-out;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
 .obi-card:hover{border-color:var(--bgc-topic,#95a7c0);box-shadow:0 4px 12px rgba(0,0,0,.07);transform:translateY(-2px)}
 .obi-main.obi-enter{animation:obi-in .24s ease-out}
-.obi-card summary{transition:color .18s ease}
 @keyframes obi-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.obi-item,.obi-card,.obi-main.obi-enter{animation:none;transition:none}.obi-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.obi-item,.obi-card,.obi-main.obi-enter,.obi-dialog[open]{animation:none;transition:none}.obi-card:hover{transform:none}}
 a.obi-link{display:flex;flex:none;cursor:pointer;border-radius:8px;text-decoration:none;transition:transform .18s ease,filter .18s ease}
 a.obi-link:hover{transform:scale(1.08);filter:brightness(1.12)}
 a.obi-link span.obi-logo{color:#fff}

@@ -105,8 +105,22 @@
 			load(link.href, link.textContent, {}, true);
 			return;
 		}
+		// a click outside the window of a description closes it
+		if (event.target.matches('.obi-dialog')) {
+			var box = event.target.getBoundingClientRect();
+			if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) { event.target.close(); }
+			return;
+		}
 		var button = event.target.closest('button');
 		if (!button) { return; }
+		if (button.hasAttribute('data-more')) {
+			button.nextElementSibling.showModal();
+			return;
+		}
+		if (button.hasAttribute('data-close')) {
+			button.closest('dialog').close();
+			return;
+		}
 		if (button.id === 'obi-clear' || button.matches('.obi-search .clearfield')) {
 			query = '';
 			apply();

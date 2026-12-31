@@ -1,4 +1,7 @@
 ﻿Version Date        Description
+0.5.1	2026.12.31  C: the description of an extension opens in a window
+                    F: two clear buttons in the search box on XigmaNAS 15
+
 0.5.0	2026.12.31  N: sidebar, cards with logos and categories, no page reloads
                     N: catalog in extensions.json, Web Terminal, Tailscale and NTP Server added
                     N: newest version of each extension, asked once a day
