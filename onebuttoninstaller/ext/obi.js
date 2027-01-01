@@ -1,6 +1,72 @@
 // Moves between the pages of the extension and sends its forms without reloading.
 (function () {
 	var filter = 'all', query = '', busy = false;
+	// the extension shown by the carousel, and the choices about how to show them
+	var current = '', choices = {view: 'carousel', text: 'under'};
+	try {
+		Object.keys(choices).forEach(function (key) {
+			choices[key] = window.localStorage.getItem('obi-' + key) || choices[key];
+		});
+	} catch (error) { /* a browser which keeps nothing */ }
+
+	function shown() {
+		return Array.prototype.filter.call(document.querySelectorAll('.obi-card'), function (card) {
+			return !card.hidden;
+		});
+	}
+
+	// The carousel shows one card at a time, with a strip of all of them below.
+	function carousel() {
+		var strip = document.querySelector('.obi-strip');
+		if (!strip) { return; }
+		var main = document.querySelector('.obi-main');
+		var on = choices.view === 'carousel';
+		main.classList.toggle('obi-carousel', on);
+		main.dataset.text = choices.text;
+		document.querySelectorAll('.obi-seg').forEach(function (seg) {
+			seg.hidden = seg.dataset.choice === 'text' && !on;
+			seg.querySelectorAll('button').forEach(function (button) {
+				button.setAttribute('aria-pressed', button.dataset.value === choices[seg.dataset.choice]);
+			});
+		});
+		var cards = shown();
+		var ids = cards.map(function (card) { return card.dataset.id; });
+		document.querySelector('.obi-stage').classList.toggle('obi-empty', ids.length === 0);
+		if (ids.length && ids.indexOf(current) < 0) { current = ids[0]; }
+		document.querySelectorAll('.obi-card').forEach(function (card) {
+			card.classList.toggle('current', card.dataset.id === current);
+		});
+		if (strip.dataset.ids !== ids.join(' ')) {
+			strip.dataset.ids = ids.join(' ');
+			strip.textContent = '';
+			cards.forEach(function (card) {
+				var button = strip.appendChild(document.createElement('button'));
+				button.type = 'button';
+				button.dataset.slide = card.dataset.id;
+				button.appendChild(card.querySelector('.obi-logo').cloneNode(true)).draggable = false;
+				button.appendChild(document.createElement('span')).textContent = card.querySelector('h3').textContent;
+			});
+		}
+		Array.prototype.forEach.call(strip.children, function (button) {
+			button.setAttribute('aria-current', button.dataset.slide === current);
+			if (on && button.dataset.slide === current) {
+				strip.scrollLeft += button.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - button.offsetWidth) / 2;
+			}
+		});
+	}
+
+	function step(distance) {
+		var ids = shown().map(function (card) { return card.dataset.id; });
+		if (!ids.length) { return; }
+		current = ids[(ids.indexOf(current) + distance + ids.length) % ids.length];
+		carousel();
+	}
+
+	function choose(key, value) {
+		choices[key] = value;
+		try { window.localStorage.setItem('obi-' + key, value); } catch (error) { /* a browser which keeps nothing */ }
+		carousel();
+	}
 
 	// What the page uses above and below the box: the rest of the window is for it.
 	function stretch() {
@@ -37,6 +103,7 @@
 				return matches(card, button.dataset.filter);
 			}).length;
 		});
+		carousel();
 	}
 
 	function progress(label) {
@@ -113,7 +180,14 @@
 		}
 		var button = event.target.closest('button');
 		if (!button) { return; }
-		if (button.hasAttribute('data-more')) {
+		if (button.dataset.value && button.parentElement.dataset.choice) {
+			choose(button.parentElement.dataset.choice, button.dataset.value);
+		} else if (button.dataset.step) {
+			step(Number(button.dataset.step));
+		} else if (button.dataset.slide) {
+			// the click which ends a drag does not choose anything
+			if (!dragged) { current = button.dataset.slide; carousel(); }
+		} else if (button.hasAttribute('data-more')) {
 			var description = button.nextElementSibling.cloneNode(true);
 			description.hidden = false;
 			popup('i', button.closest('.obi-card').querySelector('h3').textContent, description,
@@ -202,6 +276,41 @@
 			apply();
 			if (window.jQuery) { window.jQuery(event.target).trigger('change'); }
 		}
+	});
+	// the strip moves with the wheel of the mouse, and can be dragged with it
+	var drag = null, dragged = false, quiet;
+	document.addEventListener('wheel', function (event) {
+		var strip = event.target.closest('.obi-strip');
+		if (!strip || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) { return; }
+		event.preventDefault();
+		strip.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 40 : 1);
+	}, {passive: false});
+	// its scroll bar shows only while it moves or the mouse is over it
+	document.addEventListener('scroll', function (event) {
+		var strip = event.target;
+		if (!strip.classList || !strip.classList.contains('obi-strip')) { return; }
+		strip.classList.add('moving');
+		clearTimeout(quiet);
+		quiet = setTimeout(function () { strip.classList.remove('moving'); }, 700);
+	}, true);
+	document.addEventListener('pointerdown', function (event) {
+		var strip = event.target.closest('.obi-strip');
+		dragged = false;
+		if (strip && event.button === 0 && event.pointerType === 'mouse') {
+			drag = {strip: strip, x: event.clientX, left: strip.scrollLeft};
+		}
+	});
+	document.addEventListener('pointermove', function (event) {
+		if (!drag || Math.abs(event.clientX - drag.x) < 6 && !dragged) { return; }
+		dragged = true;
+		drag.strip.scrollLeft = drag.left - (event.clientX - drag.x);
+	});
+	document.addEventListener('pointerup', function () { drag = null; });
+	document.addEventListener('keydown', function (event) {
+		var arrow = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+		if (!arrow || choices.view !== 'carousel' || event.altKey || event.ctrlKey || event.metaKey) { return; }
+		if (event.target.closest('input,select,textarea,dialog')) { return; }
+		step(arrow);
 	});
 	window.addEventListener('resize', stretch);
 	window.addEventListener('load', stretch);

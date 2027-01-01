@@ -383,13 +383,34 @@ bindtextdomain($domain,$localeExtDirectory);
 			endforeach;
 			echo '<div class="obi-state">',htmlspecialchars(gettext('Common directory') . " - {$configuration['storage_path']}"),'</div>';
 ?>
-			<div class="obi-cards">
 <?php
-				obi_cards($catalog);
+//			how the extensions are shown, obi.js remembers the choice in the browser
+			$choices = [
+				'view' => ['carousel' => gettext('Carousel'),'grid' => gettext('Grid')],
+				'text' => ['side' => gettext('Text beside'),'under' => gettext('Text below'),'none' => gettext('No text')]
+			];
+			echo '<div class="obi-tools">';
+			echo '<button type="submit" data-action="update">',gettext('Update extensions list'),'</button>';
+			foreach($choices as $key => $options):
+				echo '<div class="obi-seg" data-choice="',$key,'">';
+				foreach($options as $value => $title):
+					echo '<button type="button" data-value="',$value,'">',htmlspecialchars($title),'</button>';
+				endforeach;
+				echo '</div>';
+			endforeach;
+			echo '</div>';
 ?>
+			<div class="obi-stage">
+				<button type="button" class="obi-arrow" data-step="-1" aria-label="<?=gettext('Previous');?>">&lsaquo;</button>
+				<div class="obi-cards">
+<?php
+					obi_cards($catalog);
+?>
+				</div>
+				<button type="button" class="obi-arrow" data-step="1" aria-label="<?=gettext('Next');?>">&rsaquo;</button>
 			</div>
-			<p class="obi-state"><?=gettext("After successful installation extensions can be found under the 'Extensions' entry in the navigation bar.");?><br><?=gettext('Some extensions need to finish their installation procedures on their own extension page before they will be shown as installed!');?></p>
-			<button type="submit" data-action="update"><?=gettext('Update extensions list');?></button>
+			<div class="obi-strip"></div>
+			<p class="obi-state obi-help"><?=gettext("After successful installation extensions can be found under the 'Extensions' entry in the navigation bar.");?><br><?=gettext('Some extensions need to finish their installation procedures on their own extension page before they will be shown as installed!');?></p>
 		</div>
 	</div>
 <?php
