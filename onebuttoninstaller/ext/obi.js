@@ -136,6 +136,10 @@
 		});
 		document.querySelector('.obi-main').classList.add('obi-enter');
 		apply();
+		// after an update of the store: load the page again, with its new script and styles
+		if (document.querySelector('#iform [data-obi-reload]')) {
+			setTimeout(function () { location.reload(); }, 4000);
+		}
 		return true;
 	}
 

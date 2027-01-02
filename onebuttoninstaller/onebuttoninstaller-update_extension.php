@@ -104,6 +104,14 @@ if(isset($_POST['ext_update']) && $_POST['ext_update']):
 	if($return_val == 0):
 		require_once "{$configuration['rootfolder']}/{$app['config.name']}-install.php";
 		header('Refresh:8');
+		if(empty($input_errors)):
+//			the WebGUI keeps compiled pages for a minute: the new ones have to show at once
+			if(function_exists('opcache_reset')):
+				opcache_reset();
+			endif;
+//			obi.js sends the form itself and does not see the header above
+			$reload = true;
+		endif;
 	else:
 		$input_errors[] = sprintf(gettext('Download of installation file %s failed, installation aborted!'),"{$app['config.name']}-install.php");
 	endif;
@@ -116,6 +124,9 @@ bindtextdomain($domain,$localeExtDirectory);
 	<link rel="stylesheet" href="ext/onebuttoninstaller/obi.css">
 	<div class="obi">
 <?php
+		if(!empty($reload)):
+			echo '<div data-obi-reload hidden></div>';
+		endif;
 		obi_sidebar('onebuttoninstaller-update_extension.php',true);
 ?>
 		<div class="obi-main">
