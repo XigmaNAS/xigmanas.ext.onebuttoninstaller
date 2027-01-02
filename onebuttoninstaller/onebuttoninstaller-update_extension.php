@@ -36,47 +36,7 @@ require_once 'autoload.php';
 require_once 'auth.inc';
 require_once 'guiconfig.inc';
 
-$app = [
-	'name' => 'OneButtonInstaller',
-	'version' => 'v0.5.1',
-	'config.name' => 'onebuttoninstaller',
-	'repository.path' => 'XigmaNAS/xigmanas.ext.'
-];
-$app['repository.url'] = 'https://github.com/' . $app['repository.path'] . $app['config.name'];
-$app['repository.raw'] = 'https://raw.github.com/' . $app['repository.path'] . $app['config.name'];
-
-$config_file = "ext/{$app['config.name']}/{$app['config.name']}.conf";
-
-require_once "ext/{$app['config.name']}/extension-lib.inc";
-require_once "ext/{$app['config.name']}/sidebar.inc";
-
-$domain = strtolower(get_product_name());
-$localeOSDirectory = "/usr/local/share/locale";
-$localeExtDirectory = "/usr/local/share/locale-{$app['config.name']}";
-bindtextdomain($domain,$localeExtDirectory);
-$configuration = ext_load_config($config_file);
-if(!is_array($configuration)):
-	$input_errors[] = sprintf(gettext('Configuration file %s not found!'),"{$app['config.name']}.conf");
-	$configuration = [];
-endif;
-//	default configuration
-$configuration['rootfolder'] ??= null;
-$configuration['enable'] ??= false;
-$configuration['storage_path'] ??= null;
-$configuration['path_check'] ??= false;
-$configuration['appname'] ??= $app['name'];
-$configuration['version'] ??= $app['version'];
-$configuration['show_beta'] ??= true;
-$configuration['re_install'] ??= false;
-$configuration['auto_update'] ??= false;
-$configuration['postinit'] ??= '';
-$configuration['shutdown'] ??= '';
-$configuration['rc_uuid_start'] ??= '';
-$configuration['rc_uuid_stop'] ??= '';
-
-if(!isset($configuration['rootfolder']) && !is_dir($configuration['rootfolder'] )):
-	$input_errors[] = gettext('Extension installed with fault');
-endif;
+require_once 'ext/onebuttoninstaller/app.inc';
 $pgtitle = [gettext('Extensions'),gettext($configuration['appname']) . ' ' . $configuration['version'],gettext('Maintenance')];
 if(is_file("{$configuration['rootfolder']}/oneload")):
 	require_once "{$configuration['rootfolder']}/oneload";

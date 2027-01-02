@@ -36,45 +36,9 @@ require_once 'autoload.php';
 require_once 'auth.inc';
 require_once 'guiconfig.inc';
 
-$app = [
-	'name' => 'OneButtonInstaller',
-	'version' => 'v0.5.1',
-	'config.name' => 'onebuttoninstaller',
-	'repository.path' => 'XigmaNAS/xigmanas.ext.'
-];
-$app['repository.url'] = 'https://github.com/' . $app['repository.path'] . $app['config.name'];
-$app['repository.raw'] = 'https://raw.github.com/' . $app['repository.path'] . $app['config.name'];
-
-if(is_file('/usr/local/www/bar_left.gif')):
-	$image_path = '';
-else:
-	$image_path = 'images/';
-endif;
-$config_file = sprintf('ext/%1$s/%1$s.conf',$app['config.name']);
-require_once "ext/{$app['config.name']}/extension-lib.inc";
-require_once "ext/{$app['config.name']}/sidebar.inc";
-require_once "ext/{$app['config.name']}/catalog.inc";
-require_once "ext/{$app['config.name']}/versions.inc";
-$domain = strtolower(get_product_name());
-$localeOSDirectory = '/usr/local/share/locale';
-$localeExtDirectory = "/usr/local/share/locale-{$app['config.name']}";
-bindtextdomain($domain,$localeExtDirectory);
-$configuration = ext_load_config($config_file);
-if(!is_array($configuration)):
-	$input_errors[] = sprintf(gettext('Configuration file %s not found!'),"{$app['config.name']}.conf");
-	$configuration = [];
-endif;
-$configuration['rootfolder'] ??= null;
-$configuration['enable'] ??= false;
-$configuration['storage_path'] ??= null;
-$configuration['appname'] ??= $app['name'];
-$configuration['version'] ??= $app['version'];
-$configuration['show_beta'] ??= true;
-$configuration['re_install'] ??= false;
-$configuration['auto_update'] ??= false;
-if(!isset($configuration['rootfolder']) && !is_dir($configuration['rootfolder'] )):
-	$input_errors[] = gettext('Extension installed with fault');
-endif;
+require_once 'ext/onebuttoninstaller/app.inc';
+require_once 'ext/onebuttoninstaller/catalog.inc';
+require_once 'ext/onebuttoninstaller/versions.inc';
 if(!$configuration['enable']):
 	header('Location: onebuttoninstaller-config.php');
 endif;
@@ -310,24 +274,7 @@ if(isset($_POST['install'],$_POST['name'])):
 	endforeach;
 endif;
 //	to prevent collisions with installed extension definitions
-$configuration = ext_load_config($config_file);
-if(!is_array($configuration)):
-	$configuration = [];
-endif;
-//	default configuration
-$configuration['rootfolder'] ??= null;
-$configuration['enable'] ??= false;
-$configuration['storage_path'] ??= null;
-$configuration['path_check'] ??= false;
-$configuration['appname'] ??= $app['name'];
-$configuration['version'] ??= $app['version'];
-$configuration['show_beta'] ??= true;
-$configuration['re_install'] ??= false;
-$configuration['auto_update'] ??= false;
-$configuration['postinit'] ??= '';
-$configuration['shutdown'] ??= '';
-$configuration['rc_uuid_start'] ??= '';
-$configuration['rc_uuid_stop'] ??= '';
+[$configuration] = obi_settings($config_file,$app);
 //	catalog handling for => manual update | auto update | missing file | file older than 24 hours
 if(isset($_POST['update']) || ($configuration['auto_update'] && !isset($_POST['install'])) || !is_file($catalog_file) || filemtime($catalog_file) < time() - 86400):
 //	the file in use is only replaced by a catalog which can be read

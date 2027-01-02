@@ -36,49 +36,7 @@ require_once 'autoload.php';
 require_once 'auth.inc';
 require_once 'guiconfig.inc';
 
-$app = [
-	'name' => 'OneButtonInstaller',
-	'version' => 'v0.5.1',
-	'config.name' => 'onebuttoninstaller',
-	'repository.path' => 'XigmaNAS/xigmanas.ext.'
-];
-$app['repository.url'] = 'https://github.com/' . $app['repository.path'] . $app['config.name'];
-$app['repository.raw'] = 'https://raw.github.com/' . $app['repository.path'] . $app['config.name'];
-
-$config_file = "ext/{$app['config.name']}/{$app['config.name']}.conf";
-require_once "ext/{$app['config.name']}/extension-lib.inc";
-require_once "ext/{$app['config.name']}/sidebar.inc";
-$domain = strtolower(get_product_name());
-$localeOSDirectory = '/usr/local/share/locale';
-$localeExtDirectory = "/usr/local/share/locale-{$app['config.name']}";
-bindtextdomain($domain,$localeExtDirectory);
-//	Dummy standard message gettext calls for xgettext retrieval!!!
-$dummy = gettext('The changes have been applied successfully.');
-$dummy = gettext('The configuration has been changed.<br />You must apply the changes in order for them to take effect.');
-$dummy = gettext('The following input errors were detected');
-$configuration = ext_load_config($config_file);
-if(!is_array($configuration)):
-	$input_errors[] = sprintf(gettext('Configuration file %s not found!'),"{$app['config.name']}.conf");
-	$configuration = [];
-endif;
-//	default configuration
-$configuration['rootfolder'] ??= null;
-$configuration['enable'] ??= false;
-$configuration['storage_path'] ??= null;
-$configuration['path_check'] ??= false;
-$configuration['appname'] ??= $app['name'];
-$configuration['version'] ??= $app['version'];
-$configuration['show_beta'] ??= true;
-$configuration['re_install'] ??= false;
-$configuration['auto_update'] ??= false;
-$configuration['postinit'] ??= '';
-$configuration['shutdown'] ??= '';
-$configuration['rc_uuid_start'] ??= '';
-$configuration['rc_uuid_stop'] ??= '';
-//	check installation
-if(!isset($configuration['rootfolder']) && !is_dir($configuration['rootfolder'] )):
-	$input_errors[] = gettext('Extension installed with fault');
-endif;
+require_once 'ext/onebuttoninstaller/app.inc';
 $platform = $g['platform'];
 if($platform == 'livecd' || $platform == 'liveusb'):
 	$input_errors[] = sprintf(gettext("Attention: the used platform '%s' is not recommended for extensions! After a reboot all extensions will no longer be available, use embedded or full platform instead!"),$platform);
