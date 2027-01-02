@@ -89,7 +89,7 @@ bindtextdomain($domain,$localeExtDirectory);
 		endif;
 		obi_sidebar('onebuttoninstaller-update_extension.php',true);
 ?>
-		<div class="obi-main">
+		<div class="obi-main obi-form">
 	<table width="100%" border="0" cellpadding="0" cellspacing="0">
 		<tr>
 			<td class="tabcont">

@@ -142,7 +142,7 @@ function enable_change(enable_change) {
 <?php
 		obi_sidebar('onebuttoninstaller-config.php',(bool)$configuration['enable']);
 ?>
-		<div class="obi-main">
+		<div class="obi-main obi-form">
 	<table width="100%" border="0" cellpadding="0" cellspacing="0">
 		<tr>
 			<td class="tabcont">

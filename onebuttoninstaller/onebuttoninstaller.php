@@ -281,7 +281,10 @@ if(isset($_POST['update']) || ($configuration['auto_update'] && !isset($_POST['i
 	$download = "{$catalog_file}.new";
 	$return_val = mwexec("fetch -o " . escapeshellarg($download) . " {$app['repository.raw']}/master/onebuttoninstaller/extensions.json",false);
 	if($return_val == 0 && obi_catalog_load($download) !== null && rename($download,$catalog_file)):
-		$savemsg .= gettext('New extensions list successfully downloaded!') . '<br />';
+//		said only to who pressed the button, not every time the list updates itself
+		if(isset($_POST['update'])):
+			$savemsg .= gettext('New extensions list successfully downloaded!') . '<br />';
+		endif;
 	else:
 		$errormsg .= gettext('Unable to retrieve extensions list from server!') . '<br />';
 		if(is_file($download)):
@@ -330,14 +333,6 @@ bindtextdomain($domain,$localeExtDirectory);
 			if(!empty($errormsg)):
 				print_error_box($errormsg);
 			endif;
-			foreach(['re_install' => gettext('Re-install'),'show_beta' => gettext('Beta releases')] as $key => $title):
-				if($configuration[$key]):
-					echo '<div class="obi-state">',htmlspecialchars(sprintf(gettext("Option '%s' in '%s' is enabled!"),$title,gettext('Configuration'))),'</div>';
-				endif;
-			endforeach;
-			echo '<div class="obi-state">',htmlspecialchars(gettext('Common directory') . " - {$configuration['storage_path']}"),'</div>';
-?>
-<?php
 //			how the extensions are shown, obi.js remembers the choice in the browser
 			$choices = [
 				'view' => ['carousel' => gettext('Carousel'),'grid' => gettext('Grid')],
@@ -345,6 +340,14 @@ bindtextdomain($domain,$localeExtDirectory);
 			];
 			echo '<div class="obi-tools">';
 			echo '<button type="submit" data-action="update">',gettext('Update extensions list'),'</button>';
+//			in the same row: where the extensions go and the options which change what is listed
+			$notes = [htmlspecialchars(gettext('Common directory') . " - {$configuration['storage_path']}")];
+			foreach(['re_install' => gettext('Re-install'),'show_beta' => gettext('Beta releases')] as $key => $title):
+				if($configuration[$key]):
+					$notes[] = htmlspecialchars(sprintf(gettext("Option '%s' in '%s' is enabled!"),$title,gettext('Configuration')));
+				endif;
+			endforeach;
+			echo '<div class="obi-state obi-notes">',implode('<br>',$notes),'</div>';
 			foreach($choices as $key => $options):
 				echo '<div class="obi-seg" data-choice="',$key,'">';
 				foreach($options as $value => $title):

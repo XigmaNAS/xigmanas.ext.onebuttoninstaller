@@ -60,7 +60,7 @@ a.obi-link span.obi-logo{color:#fff}
 /* logos are drawn for a light background, also in the dark themes */
 img.obi-logo{box-sizing:border-box;padding:3px;background:#fff}
 .obi-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px}
-.obi-tools>button[data-action]{margin-right:auto}
+.obi-notes{margin-right:auto;min-width:0;overflow-wrap:anywhere;line-height:1.4}
 .obi-carousel>.obi-help{display:none}
 .obi-seg{display:inline-flex;padding:3px;border:1px solid var(--bgc-lhe,#bbb);border-radius:99px;background:var(--bgc-lce-even,#f4f4f4)}
 .obi-seg[hidden]{display:none}
@@ -100,3 +100,24 @@ img.obi-logo{box-sizing:border-box;padding:3px;background:#fff}
 @media(max-width:900px){.obi-carousel[data-text=side] .obi-card.current{display:flex;text-align:center;align-items:center}}
 .obi-badge{display:inline-block;margin-top:3px;padding:1px 9px;border:1px solid #b7791f;border-radius:99px;background:#fdf1dc;color:#7a4b00;font-size:11px;font-weight:bold;line-height:1.5}
 .obi-badge.official{border-color:#1c7c36;background:#e2f4e7;color:#14612a}
+/* the forms of the configuration and the maintenance: the fields of XigmaNAS as panels */
+.obi-form .tabcont{display:block;max-width:900px;margin:0 auto;border:0;background:transparent;padding:0}
+.obi-form .tabcont>table{border-collapse:separate;border-spacing:0;margin-bottom:14px}
+.obi-form .optsect_t{padding:0}
+.obi-form .optsect_s,.obi-form .listtopic,.obi-form td.lhetop{padding:10px 16px}
+.obi-form .optsect_t>table,.obi-form .listtopic{border-radius:10px 10px 0 0;overflow:hidden}
+.obi-form .vncell,.obi-form .vncellreq,.obi-form .vtable{padding:12px 16px;vertical-align:middle;line-height:1.5}
+.obi-form .vexpl{display:inline-block;margin-top:3px;color:var(--txc-page-title,#777)}
+.obi-form .listt{padding:0}
+.obi-form textarea.listcontent{box-sizing:border-box;padding:12px 16px;border:1px solid var(--bgc-lhe,#bbb);border-radius:0 0 10px 10px;resize:vertical}
+.obi-form input[type=checkbox]{appearance:none;position:relative;width:34px;height:18px;margin:0 6px 0 0;border:0;border-radius:99px;background:var(--bgc-lhe,#bbb);vertical-align:middle;cursor:pointer;transition:background-color .18s ease}
+.obi-form input[type=checkbox]::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .18s ease}
+.obi-form input[type=checkbox]:checked{background:#2e9e4f}
+.obi-form input[type=checkbox]:checked::after{transform:translateX(16px)}
+.obi-form input[type=checkbox]:disabled{opacity:.5;cursor:default}
+.obi-form input[type=checkbox]:focus-visible{outline:2px solid #2f5d9a;outline-offset:2px}
+.obi-form #save,.obi-form #ext_update,.obi-form #ext_remove{padding:6px 18px;border:1px solid var(--boc-button,#767676);border-radius:6px;cursor:pointer}
+.obi-form #save,.obi-form #ext_update{border-color:rgba(0,0,0,.15);background-image:var(--bgi-topic,linear-gradient(#95a7c0,#97aac2,#8197b4));color:var(--txc-topic,#fff)}
+.obi-form #ext_remove{border-color:#c0392b;color:#c0392b}
+.obi-form #save:hover,.obi-form #ext_update:hover,.obi-form #ext_remove:hover{filter:brightness(1.07)}
+@media(prefers-reduced-motion:reduce){.obi-form input[type=checkbox],.obi-form input[type=checkbox]::after{transition:none}}
