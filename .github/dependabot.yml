@@ -1,0 +1,11 @@
+# The actions are pinned by commit, a tag can be moved. Dependabot proposes the newer commits.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - '*'

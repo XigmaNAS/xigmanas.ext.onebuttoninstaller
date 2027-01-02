@@ -4,12 +4,18 @@ on:
   push:
     tags: ['v*']
 permissions:
-  contents: write
+  contents: read
 jobs:
   release:
-    runs-on: ubuntu-latest
+    # only this job may write, to draft the release
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Checks
         run: |
           test "$(cat onebuttoninstaller/version.txt)" = "$GITHUB_REF_NAME" || { echo "::error::version.txt is not $GITHUB_REF_NAME"; exit 1; }

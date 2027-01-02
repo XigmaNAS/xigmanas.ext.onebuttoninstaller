@@ -8,9 +8,12 @@ permissions:
   contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Syntax of PHP and JavaScript
         run: |
           git ls-files '*.php' '*.inc' | while read -r file; do php -l "$file" > /dev/null || exit 1; done
