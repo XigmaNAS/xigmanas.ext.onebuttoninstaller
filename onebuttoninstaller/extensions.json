@@ -282,6 +282,7 @@
 		},
 		{
 			"id": "ncdu-start.php",
+			"official": true,
 			"name": "NCurses Disk Usage",
 			"channel": "release",
 			"version": "1.x",
@@ -299,6 +300,7 @@
 		},
 		{
 			"id": "mc-start.php",
+			"official": true,
 			"name": "Midnight Commander",
 			"channel": "release",
 			"version": "4.x",
@@ -316,6 +318,7 @@
 		},
 		{
 			"id": "htop-start.php",
+			"official": true,
 			"name": "Htop",
 			"channel": "release",
 			"version": "2.x",
@@ -333,6 +336,7 @@
 		},
 		{
 			"id": "webterminal",
+			"official": true,
 			"name": "Web Terminal",
 			"channel": "release",
 			"version": "1.3.5",
@@ -344,6 +348,7 @@
 		},
 		{
 			"id": "tailscale",
+			"official": true,
 			"name": "Tailscale",
 			"channel": "release",
 			"version": "1.3.0",
@@ -355,6 +360,7 @@
 		},
 		{
 			"id": "ntpserver",
+			"official": true,
 			"name": "NTP Server",
 			"channel": "release",
 			"version": "1.3.1",

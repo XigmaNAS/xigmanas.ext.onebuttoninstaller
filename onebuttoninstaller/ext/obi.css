@@ -98,3 +98,5 @@ img.obi-logo{box-sizing:border-box;padding:3px;background:#fff}
 .obi-strip button[aria-current=true]{border-color:var(--bgc-topic,#95a7c0);font-weight:bold}
 .obi-strip .obi-logo{pointer-events:none}
 @media(max-width:900px){.obi-carousel[data-text=side] .obi-card.current{display:flex;text-align:center;align-items:center}}
+.obi-badge{display:inline-block;margin-top:3px;padding:1px 9px;border:1px solid #b7791f;border-radius:99px;background:#fdf1dc;color:#7a4b00;font-size:11px;font-weight:bold;line-height:1.5}
+.obi-badge.official{border-color:#1c7c36;background:#e2f4e7;color:#14612a}

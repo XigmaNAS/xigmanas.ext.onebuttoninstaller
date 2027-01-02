@@ -201,7 +201,10 @@ function obi_cards(array $catalog) {
 			$logo = '<a class="obi-link" href="' . $h($entry['url']) . '" target="_blank" rel="noopener noreferrer" title="' . $h($entry['url']) . '" aria-label="' . $h($title) . '">' . $logo . '</a>';
 		endif;
 		echo '<div class="obi-head">',$logo,'<div><h3>',$h($title),'</h3>';
-		echo '<div class="obi-version">',$h(trim(strtoupper($entry['channel']) . ' ' . obi_version_shown($entry['version'],$versions[$id] ?? ''))),' · ',$h($categories[$entry['category']] ?? $entry['category']),'</div></div></div>';
+		echo '<div class="obi-version">',$h(trim(strtoupper($entry['channel']) . ' ' . obi_version_shown($entry['version'],$versions[$id] ?? ''))),' · ',$h($categories[$entry['category']] ?? $entry['category']),'</div>';
+//		official extensions are the ones the store answers for, the catalog says which
+		$official = ($entry['official'] === true);
+		echo '<span class="obi-badge',($official ? ' official' : ''),'">',$h($official ? gettext('Official') : gettext('Unofficial')),'</span></div></div>';
 		echo '<div class="obi-state ',$state,'">',$h($label[$state]),'</div>';
 		echo '<div>',strip_tags($parts[0]),'</div>';
 		if(!empty($parts[1]) || $entry['url'] !== ''):
@@ -215,7 +218,11 @@ function obi_cards(array $catalog) {
 		endif;
 		if($state !== 'unsupported' && (!$installed || $configuration['re_install'])):
 			echo '<div class="obi-action">';
-			echo '<button type="submit" data-action="install" data-cancel="',$h(gettext('Cancel')),'" data-confirm="',$h(gettext('Ready to install the selected extensions?')),'">',$h(gettext('Install')),'</button>';
+			$question = gettext('Ready to install the selected extensions?');
+			if(!$official):
+				$question = gettext('This extension is not official: the store has not checked it. You install it at your own risk.') . "\n\n" . $question;
+			endif;
+			echo '<button type="submit" data-action="install"',($official ? '' : ' data-danger'),' data-cancel="',$h(gettext('Cancel')),'" data-confirm="',$h($question),'">',$h(gettext('Install')),'</button>';
 			if($installed):
 				echo ' <button type="submit" data-action="cleanup" data-danger data-cancel="',$h(gettext('Cancel')),'" data-confirm="',$h(gettext('Ready to cleanup selected entries?')),'" title="',$h(gettext("Cleanup of config and command scripts for selected entries - THIS DOES NOT PERFORM ANY UNINSTALL PROCEDURE NOR REMOVE FILES/DIRECTORIES FROM THE SERVER! Regular uninstallation should be done inside of the extensions!")),'">',$h(gettext('Cleanup')),'</button>';
 			endif;

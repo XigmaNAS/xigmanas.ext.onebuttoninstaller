@@ -27,7 +27,7 @@ function obi_catalog_load(string $file) {
 		if(!preg_match('/^[\w][\w.-]*$/',$entry['id'])):
 			return null;
 		endif;
-		$catalog[$entry['id']] = $entry + ['channel' => 'release','version' => '','category' => 'tools','description' => '','script' => '','url' => '','unsupported' => []];
+		$catalog[$entry['id']] = $entry + ['channel' => 'release','version' => '','category' => 'tools','description' => '','script' => '','url' => '','unsupported' => [],'official' => false];
 	endforeach;
 	uasort($catalog,fn($a,$b) => strcasecmp($a['name'],$b['name']));
 	return $catalog;
